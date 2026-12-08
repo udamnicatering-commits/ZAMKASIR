@@ -43,12 +43,28 @@
                 margin: 0;
             }
             body {
-                background-color: #ffffff;
-                margin: 0;
-                padding: 0;
+                background-color: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
             }
             .no-print {
                 display: none !important;
+            }
+            #receiptModal {
+                position: static !important;
+                background: transparent !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                display: block !important;
+            }
+            #receiptModalCard {
+                box-shadow: none !important;
+                max-width: none !important;
+                width: 58mm !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                border-radius: 0 !important;
             }
             #receipt-preview {
                 width: 58mm !important;
@@ -61,8 +77,9 @@
         }
     </style>
 </head>
-<body class="h-screen overflow-hidden text-gray-800">
+<body class="min-h-screen text-gray-800">
 
+    <!-- Layar Login -->
     <div id="loginScreen" class="fixed inset-0 bg-gray-900 bg-opacity-60 flex items-center justify-center z-50 backdrop-blur-sm">
         <div class="bg-white p-8 rounded-xl shadow-2xl w-full max-w-md mx-4">
             <div class="text-center mb-8">
@@ -85,7 +102,6 @@
                     <input type="password" id="authPassword" required placeholder="••••••••" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
                 
-                <!-- Custom Error Alert -->
                 <div id="authError" class="hidden bg-red-50 text-red-600 text-sm p-3 rounded-lg border border-red-200 text-center font-medium">
                 </div>
 
@@ -99,216 +115,263 @@
         </div>
     </div>
 
-    <div id="mainApp" class="hidden h-full flex-col md:flex-row">
+    <!-- Aplikasi Utama (Satu Kolom Vertikal) -->
+    <div id="mainApp" class="hidden min-h-screen flex-col pb-24">
         
-        <!-- Panel Kiri: Form Input -->
-        <div class="no-print w-full md:w-7/12 lg:w-2/3 h-full overflow-y-auto bg-white shadow-xl flex flex-col relative z-10">
-            
-            <!-- Header App -->
-            <div class="p-4 md:p-6 bg-blue-600 text-white flex justify-between items-center sticky top-0 z-20 shadow-md">
+        <!-- Header App -->
+        <header class="no-print bg-blue-600 text-white sticky top-0 z-20 shadow-md">
+            <div class="max-w-3xl mx-auto px-4 py-4 flex justify-between items-center">
                 <div>
                     <h1 class="text-xl md:text-2xl font-bold">ZAMKASIR</h1>
                     <p class="text-xs md:text-sm opacity-80">Pembuat: Zamroni | Siap Cetak Thermal 58mm</p>
                 </div>
-                <button id="btnLogout" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium shadow transition flex items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1 md:hidden lg:block" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
-                    Keluar
-                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="openReceiptModal()" class="bg-white text-blue-700 hover:bg-blue-50 px-3 py-2 rounded-md text-xs md:text-sm font-bold shadow transition flex items-center gap-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+                        <span>Struk & Cetak</span>
+                    </button>
+                    <button id="btnLogout" class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-md text-xs md:text-sm font-medium shadow transition flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1 hidden sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
+                        Keluar
+                    </button>
+                </div>
             </div>
+        </header>
 
-            <div class="p-4 md:p-6 flex-grow space-y-6">
-                <section class="bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm">
-                    <h2 class="text-lg font-bold text-gray-800 mb-3 border-b pb-2">Informasi Toko</h2>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Nama Toko</label>
-                            <input type="text" id="storeName" placeholder="Toko Maju Jaya" value="Toko Maju Jaya" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" oninput="updateReceipt()">
+        <!-- Konten Utama Satu Kolom -->
+        <main class="no-print max-w-3xl w-full mx-auto px-4 pt-5 space-y-6 flex-grow">
+            
+            <!-- 1. Informasi Toko -->
+            <section class="bg-white p-4 md:p-5 rounded-xl border border-gray-200 shadow-sm">
+                <h2 class="text-lg font-bold text-gray-800 mb-3 border-b pb-2">Informasi Toko</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nama Toko</label>
+                        <input type="text" id="storeName" placeholder="Toko Maju Jaya" value="Toko Maju Jaya" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" oninput="updateReceipt()">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Alamat / Nama Jalan Toko</label>
+                        <input type="text" id="storeAddress" placeholder="Jl. Raya Sudirman No. 123" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" oninput="updateReceipt()">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Info Rekening / Bayar</label>
+                        <input type="text" id="storeBank" placeholder="BCA 12345 a.n Zamroni" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" oninput="updateReceipt()">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Logo Toko (Opsional)</label>
+                        <input type="file" id="storeLogo" accept="image/*" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 bg-white text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nama Kasir</label>
+                        <input type="text" id="cashierName" value="Zamroni" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" oninput="updateReceipt()">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal</label>
+                        <input type="datetime-local" id="dateTime" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" oninput="updateReceipt()">
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Tambah Barang -->
+            <section class="bg-white p-4 md:p-5 rounded-xl border border-gray-200 shadow-sm">
+                <h2 class="text-lg font-bold text-gray-800 mb-3 border-b pb-2">Tambah Barang</h2>
+                <form id="itemForm" class="flex flex-col gap-3">
+                    <div class="w-full">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nama Barang</label>
+                        <input type="text" id="itemName" required placeholder="Cth: Bawang Merah Super" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div class="flex flex-wrap sm:flex-nowrap gap-3 items-end">
+                        <div class="w-full sm:flex-1">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Harga (Rp)</label>
+                            <input type="number" id="itemPrice" required placeholder="0" min="0" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500">
                         </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Alamat / Nama Jalan Toko</label>
-                            <input type="text" id="storeAddress" placeholder="Jl. Raya Sudirman No. 123" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" oninput="updateReceipt()">
+                        <div class="w-[32%] sm:w-24">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Qty</label>
+                            <input type="number" id="itemQty" required placeholder="1" min="0.01" step="any" value="1" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500">
                         </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Info Rekening / Bayar</label>
-                            <input type="text" id="storeBank" placeholder="BCA 12345 a.n Zamroni" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" oninput="updateReceipt()">
+                        <div class="w-[62%] sm:w-36">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Satuan</label>
+                            <select id="itemUnit" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 bg-white">
+                                <option value="Pcs" selected>Pcs</option>
+                                <option value="Kg">Kg</option>
+                                <option value="Gram">Gram</option>
+                                <option value="Ons">Ons</option>
+                                <option value="Liter">Liter</option>
+                                <option value="Ml">Mililiter (Ml)</option>
+                                <option value="Biji">Biji</option>
+                                <option value="Buah">Buah</option>
+                                <option value="Bungkus">Bungkus</option>
+                                <option value="Pack">Pack</option>
+                                <option value="Dus">Dus / Karton</option>
+                                <option value="Lusin">Lusin</option>
+                                <option value="Renceng">Renceng</option>
+                                <option value="Ikat">Ikat</option>
+                                <option value="Karung">Karung</option>
+                                <option value="Botol">Botol</option>
+                                <option value="Kaleng">Kaleng</option>
+                                <option value="Box">Box</option>
+                            </select>
                         </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Logo Toko (Opsional)</label>
-                            <input type="file" id="storeLogo" accept="image/*" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 bg-white text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Nama Kasir</label>
-                            <input type="text" id="cashierName" value="Zamroni" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" oninput="updateReceipt()">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal</label>
-                            <input type="datetime-local" id="dateTime" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" oninput="updateReceipt()">
+                        <div class="w-full sm:w-auto mt-1 sm:mt-0">
+                            <button type="submit" class="w-full bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-6 rounded-md shadow transition">Tambah</button>
                         </div>
                     </div>
-                </section>
+                </form>
+            </section>
 
-                <section>
-                    <h2 class="text-lg font-bold text-gray-800 mb-3 border-b pb-2">Tambah Barang</h2>
-                    <form id="itemForm" class="flex flex-col gap-3">
-                        <div class="w-full">
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Nama Barang</label>
-                            <input type="text" id="itemName" required placeholder="Cth: Bawang Merah Super" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500">
-                        </div>
-                        <div class="flex flex-wrap md:flex-nowrap gap-3 items-end">
-                            <div class="w-full md:flex-1">
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Harga (Rp)</label>
-                                <input type="number" id="itemPrice" required placeholder="0" min="0" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500">
-                            </div>
-                            <div class="w-[30%] md:w-24">
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Qty</label>
-                                <input type="number" id="itemQty" required placeholder="1" min="0.01" step="any" value="1" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500">
-                            </div>
-                            <div class="w-[30%] md:w-36">
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Satuan</label>
-                                <select id="itemUnit" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 bg-white">
-                                    <option value="Pcs" selected>Pcs</option>
-                                    <option value="Kg">Kg</option>
-                                    <option value="Gram">Gram</option>
-                                    <option value="Ons">Ons</option>
-                                    <option value="Liter">Liter</option>
-                                    <option value="Ml">Mililiter (Ml)</option>
-                                    <option value="Biji">Biji</option>
-                                    <option value="Buah">Buah</option>
-                                    <option value="Bungkus">Bungkus</option>
-                                    <option value="Pack">Pack</option>
-                                    <option value="Dus">Dus / Karton</option>
-                                    <option value="Lusin">Lusin</option>
-                                    <option value="Renceng">Renceng</option>
-                                    <option value="Ikat">Ikat</option>
-                                    <option value="Karung">Karung</option>
-                                    <option value="Botol">Botol</option>
-                                    <option value="Kaleng">Kaleng</option>
-                                    <option value="Box">Box</option>
-                                </select>
-                            </div>
-                            <div class="w-full md:w-auto mt-2 md:mt-0">
-                                <button type="submit" class="w-full bg-green-500 hover:bg-green-600 text-white font-medium py-2 px-6 rounded-md shadow transition">Tambah</button>
-                            </div>
-                        </div>
-                    </form>
-                </section>
+            <!-- 3. Daftar Belanja -->
+            <section class="bg-white p-4 md:p-5 rounded-xl border border-gray-200 shadow-sm">
+                <h2 class="text-lg font-bold text-gray-800 mb-3 border-b pb-2">Daftar Belanja</h2>
+                <div class="overflow-x-auto rounded-lg border border-gray-200">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="px-3 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Barang</th>
+                                <th class="px-3 py-3 text-right text-xs font-semibold text-gray-600 uppercase hidden sm:table-cell">Harga</th>
+                                <th class="px-3 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Qty</th>
+                                <th class="px-3 py-3 text-right text-xs font-semibold text-gray-600 uppercase">Subtotal</th>
+                                <th class="px-3 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cartTableBody" class="bg-white divide-y divide-gray-200">
+                            <tr>
+                                <td colspan="5" class="px-4 py-8 text-center text-gray-400 text-sm">Belum ada barang di keranjang.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
 
-                <section class="flex-grow">
-                    <h2 class="text-lg font-bold text-gray-800 mb-3 border-b pb-2">Daftar Belanja</h2>
-                    <div class="overflow-x-auto rounded-lg border border-gray-200">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-gray-100">
-                                <tr>
-                                    <th class="px-3 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Barang</th>
-                                    <th class="px-3 py-3 text-right text-xs font-semibold text-gray-600 uppercase hidden md:table-cell">Harga</th>
-                                    <th class="px-3 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Qty</th>
-                                    <th class="px-3 py-3 text-right text-xs font-semibold text-gray-600 uppercase">Subtotal</th>
-                                    <th class="px-3 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="cartTableBody" class="bg-white divide-y divide-gray-200">
-                                <tr>
-                                    <td colspan="5" class="px-4 py-8 text-center text-gray-400 text-sm">Belum ada barang di keranjang.</td>
-                                </tr>
-                            </tbody>
-                        </table>
+            <!-- 4. Ringkasan Pembayaran -->
+            <section class="bg-blue-50 p-4 md:p-5 rounded-xl border border-blue-200 shadow-sm">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div class="w-full sm:w-1/2">
+                        <label class="block text-sm font-bold text-gray-700 mb-1">Total Belanja</label>
+                        <div id="displayTotal" class="text-3xl font-bold text-blue-700 tracking-tight">Rp 0</div>
                     </div>
-                </section>
+                    <div class="w-full sm:w-1/2">
+                        <label class="block text-sm font-bold text-gray-700 mb-1">Nominal Bayar (Rp)</label>
+                        <input type="number" id="amountPaid" placeholder="Masukkan uang pembeli" min="0" class="w-full px-4 py-2.5 bg-white border-2 border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg font-bold" oninput="calculateChange()">
+                    </div>
+                </div>
+                <div class="mt-4 pt-3 border-t border-blue-200 flex justify-between items-center">
+                    <span class="text-base font-bold text-gray-600">Kembalian:</span>
+                    <span id="displayChange" class="text-2xl font-bold text-green-600">Rp 0</span>
+                </div>
+            </section>
 
-                <section class="bg-blue-50 p-5 rounded-xl border border-blue-200 shadow-sm mt-auto">
-                    <div class="flex flex-col md:flex-row justify-between items-center gap-4">
-                        <div class="w-full md:w-1/2">
-                            <label class="block text-sm font-bold text-gray-700 mb-1">Total Belanja</label>
-                            <div id="displayTotal" class="text-3xl font-bold text-blue-700 tracking-tight">Rp 0</div>
-                        </div>
-                        <div class="w-full md:w-1/2">
-                            <label class="block text-sm font-bold text-gray-700 mb-1">Nominal Bayar (Rp)</label>
-                            <input type="number" id="amountPaid" placeholder="Masukkan uang pembeli" min="0" class="w-full px-4 py-2.5 border-2 border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg font-bold" oninput="calculateChange()">
-                        </div>
+            <!-- 5. Tombol Aksi Cetak & Pratinjau di Bawah Halaman -->
+            <section class="bg-white p-4 md:p-5 rounded-xl border border-gray-200 shadow-sm">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-bold text-gray-800">Pratinjau & Cetak Struk</h2>
+                        <p id="mainBtStatusText" class="text-xs font-semibold text-gray-500 mt-0.5">Bluetooth: Belum Terhubung</p>
                     </div>
-                    <div class="mt-4 pt-3 border-t border-blue-200 flex justify-between items-center">
-                        <span class="text-base font-bold text-gray-600">Kembalian:</span>
-                        <span id="displayChange" class="text-2xl font-bold text-green-600">Rp 0</span>
-                    </div>
-                </section>
+                    <button type="button" onclick="openReceiptModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-5 rounded-lg shadow transition flex items-center justify-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                        <span>Buka Pratinjau & Menu Cetak</span>
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bar Aksi Cepat Bawah Layar (Praktis di HP) -->
+        <div class="no-print fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-20">
+            <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+                <div>
+                    <div class="text-[11px] text-gray-500 font-medium">Total Tagihan</div>
+                    <div id="stickyTotal" class="text-base sm:text-lg font-bold text-blue-700 leading-tight">Rp 0</div>
+                </div>
+                <button type="button" onclick="openReceiptModal()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 px-4 rounded-lg shadow text-xs sm:text-sm transition flex items-center gap-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+                    <span>Pratinjau & Cetak</span>
+                </button>
             </div>
         </div>
 
-        <!-- Panel Kanan: Preview Struk -->
-        <div class="w-full md:w-5/12 lg:w-1/3 h-full bg-gray-200 p-4 flex flex-col items-center justify-start overflow-y-auto border-l border-gray-300 pb-20 md:pb-4 shadow-inner">
-            
-            <!-- Kontrol Printer -->
-            <div class="no-print w-full mb-6 max-w-[320px] bg-white p-4 rounded-xl shadow-md border border-gray-200">
-                <h2 class="font-bold text-gray-800 mb-3 text-sm flex items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
-                    Aksi Cetak
-                </h2>
+        <!-- Modal Pratinjau & Kontrol Printer -->
+        <div id="receiptModal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-70 z-40 flex items-center justify-center p-4 overflow-y-auto backdrop-blur-xs">
+            <div id="receiptModalCard" class="bg-gray-100 rounded-2xl shadow-2xl w-full max-w-sm p-4 my-auto border border-gray-200">
                 
-                <div id="btStatus" class="text-gray-500 text-xs font-bold mb-3 bg-gray-100 p-2 rounded text-center border border-gray-200">
-                    Bluetooth: Belum Terhubung
-                </div>
-                
-                <div class="flex flex-col gap-2">
-                    <button onclick="connectBluetooth()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-3 rounded-lg shadow text-sm font-semibold transition flex justify-center items-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
-                        Hubungkan Printer BT
+                <!-- Header Modal -->
+                <div class="no-print flex justify-between items-center mb-3 pb-2 border-b border-gray-300">
+                    <h2 class="font-bold text-gray-800 text-base flex items-center gap-1.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+                        Pratinjau & Cetak Struk
+                    </h2>
+                    <button type="button" onclick="closeReceiptModal()" class="text-gray-500 hover:text-gray-800 bg-white hover:bg-gray-200 rounded-lg px-2.5 py-1 text-xs font-bold border border-gray-300 transition">
+                        Tutup ✕
                     </button>
-                    <div class="flex gap-2 mt-1">
-                        <button id="btnPrintBT" onclick="printViaBluetooth()" disabled class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 px-2 rounded-lg shadow text-xs font-bold transition opacity-50 cursor-not-allowed">
-                            Cetak (Bluetooth)
+                </div>
+
+                <!-- Kontrol Printer -->
+                <div class="no-print bg-white p-3.5 rounded-xl shadow-xs border border-gray-200 mb-4">
+                    <div id="btStatus" class="text-gray-500 text-xs font-bold mb-2.5 bg-gray-100 p-2 rounded text-center border border-gray-200">
+                        Bluetooth: Belum Terhubung
+                    </div>
+                    
+                    <div class="flex flex-col gap-2">
+                        <button type="button" onclick="connectBluetooth()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-3 rounded-lg shadow text-xs sm:text-sm font-semibold transition flex justify-center items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+                            Hubungkan Printer BT
                         </button>
-                        <button onclick="window.print()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 px-2 rounded-lg shadow text-xs font-bold transition">
-                            Cetak (Browser)
-                        </button>
+                        <div class="flex gap-2">
+                            <button type="button" id="btnPrintBT" onclick="printViaBluetooth()" disabled class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 px-2 rounded-lg shadow text-xs font-bold transition opacity-50 cursor-not-allowed">
+                                Cetak (Bluetooth)
+                            </button>
+                            <button type="button" onclick="window.print()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 px-2 rounded-lg shadow text-xs font-bold transition">
+                                Cetak (Browser)
+                            </button>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div id="receipt-preview" class="bg-white p-3 shadow-xl w-[220px] max-w-[58mm] receipt-font text-[11px] mx-auto relative border border-gray-100">
-                <div class="absolute -top-1 left-0 right-0 h-1 bg-[radial-gradient(circle,transparent_2px,#fff_2px)] bg-[length:6px_4px] bg-bottom no-print"></div>
+                <!-- Pratinjau Kertas Thermal 58mm -->
+                <div class="max-h-[52vh] overflow-y-auto py-1">
+                    <div id="receipt-preview" class="bg-white p-3 shadow-md w-[220px] max-w-[58mm] receipt-font text-[11px] mx-auto relative border border-gray-200">
+                        <div class="text-center mb-2">
+                            <img id="receiptLogoImg" src="" class="hidden mx-auto mb-2 max-w-[80px] max-h-[80px] object-contain grayscale" alt="Logo">
+                            <h3 id="receiptStoreName" class="font-bold text-lg mb-0.5 uppercase leading-tight">Toko Maju Jaya</h3>
+                            <div id="receiptStoreAddress" class="text-[10px] text-gray-700 mb-1 hidden"></div>
+                            <div class="receipt-dashed-line mt-1"></div>
+                        </div>
 
-                <div class="text-center mb-2">
-                    <img id="receiptLogoImg" src="" class="hidden mx-auto mb-2 max-w-[80px] max-h-[80px] object-contain grayscale" alt="Logo">
-                    <h3 id="receiptStoreName" class="font-bold text-lg mb-0.5 uppercase leading-tight">Toko Maju Jaya</h3>
-                    <div id="receiptStoreAddress" class="text-[10px] text-gray-700 mb-1 hidden"></div>
-                    <div class="receipt-dashed-line mt-1"></div>
+                        <div class="text-[10px] mb-2 font-bold">
+                            <div class="flex justify-between">
+                                <span>Tgl:</span><span id="receiptDate"></span>
+                            </div>
+                            <div class="flex justify-between mt-0.5">
+                                <span>Ksr:</span><span id="receiptCashier">-</span>
+                            </div>
+                            <div class="receipt-dashed-line"></div>
+                        </div>
+
+                        <div id="receiptItems" class="text-[11px] mb-2 min-h-[50px]">
+                        </div>
+
+                        <div class="receipt-dashed-line"></div>
+
+                        <div class="text-[11px]">
+                            <div class="flex justify-between font-bold mb-1">
+                                <span>TOTAL:</span>
+                                <span id="receiptTotal">Rp 0</span>
+                            </div>
+                            <div class="flex justify-between mb-1">
+                                <span>BAYAR:</span>
+                                <span id="receiptPaid">Rp 0</span>
+                            </div>
+                            <div class="flex justify-between mb-2">
+                                <span>KEMBALI:</span>
+                                <span id="receiptChange">Rp 0</span>
+                            </div>
+                            <div class="receipt-dashed-line"></div>
+                            <div id="receiptBankInfo" class="text-center font-bold mt-1 text-[10px] hidden"></div>
+                            <div class="text-center font-bold mt-2">TERIMA KASIH</div>
+                            <div class="text-center text-[9px] text-gray-600 mt-0.5">ZAMKASIR by Zamroni</div>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="text-[10px] mb-2 font-bold">
-                    <div class="flex justify-between">
-                        <span>Tgl:</span><span id="receiptDate"></span>
-                    </div>
-                    <div class="flex justify-between mt-0.5">
-                        <span>Ksr:</span><span id="receiptCashier">-</span>
-                    </div>
-                    <div class="receipt-dashed-line"></div>
-                </div>
-
-                <div id="receiptItems" class="text-[11px] mb-2 min-h-[50px]">
-                </div>
-
-                <div class="receipt-dashed-line"></div>
-
-                <div class="text-[11px]">
-                    <div class="flex justify-between font-bold mb-1">
-                        <span>TOTAL:</span>
-                        <span id="receiptTotal">Rp 0</span>
-                    </div>
-                    <div class="flex justify-between mb-1">
-                        <span>BAYAR:</span>
-                        <span id="receiptPaid">Rp 0</span>
-                    </div>
-                    <div class="flex justify-between mb-2">
-                        <span>KEMBALI:</span>
-                        <span id="receiptChange">Rp 0</span>
-                    </div>
-                    <div class="receipt-dashed-line"></div>
-                    <div id="receiptBankInfo" class="text-center font-bold mt-1 text-[10px] hidden"></div>
-                    <div class="text-center font-bold mt-2">TERIMA KASIH</div>
-                    <div class="text-center text-[9px] text-gray-600 mt-0.5">ZAMKASIR by Zamroni</div>
-                </div>
-
-                <div class="absolute -bottom-1 left-0 right-0 h-1 bg-[radial-gradient(circle,transparent_2px,#fff_2px)] bg-[length:6px_4px] bg-top no-print"></div>
             </div>
         </div>
 
@@ -377,6 +440,26 @@
         let cartItems = [];
         let totalBelanja = 0;
 
+        window.openReceiptModal = () => {
+            if (window.updateReceipt) window.updateReceipt();
+            if (window.calculateChange) window.calculateChange();
+            const modal = document.getElementById('receiptModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeReceiptModal = () => {
+            const modal = document.getElementById('receiptModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        document.getElementById('receiptModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeReceiptModal();
+            }
+        });
+
         const formatRupiah = (number) => {
             return new Intl.NumberFormat('id-ID', {
                 style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0
@@ -443,11 +526,11 @@
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
                         <td class="px-3 py-3 text-sm font-medium text-gray-900">${item.name}</td>
-                        <td class="px-3 py-3 text-sm text-gray-500 text-right hidden md:table-cell">${formatRupiah(item.price)}</td>
+                        <td class="px-3 py-3 text-sm text-gray-500 text-right hidden sm:table-cell">${formatRupiah(item.price)}</td>
                         <td class="px-3 py-3 text-sm text-gray-500 text-center">${item.qty} ${item.unit}</td>
                         <td class="px-3 py-3 text-sm font-bold text-gray-900 text-right">${formatRupiah(item.subtotal)}</td>
                         <td class="px-3 py-3 text-sm text-center">
-                            <button onclick="removeItem(${index})" class="text-red-600 hover:text-white bg-red-50 hover:bg-red-500 px-3 py-1.5 rounded text-xs font-bold transition">Hapus</button>
+                            <button type="button" onclick="removeItem(${index})" class="text-red-600 hover:text-white bg-red-50 hover:bg-red-500 px-3 py-1.5 rounded text-xs font-bold transition">Hapus</button>
                         </td>
                     `;
                     tableBody.appendChild(tr);
@@ -465,7 +548,9 @@
                 });
             }
 
-            document.getElementById('displayTotal').textContent = formatRupiah(totalBelanja);
+            const formattedTotal = formatRupiah(totalBelanja);
+            document.getElementById('displayTotal').textContent = formattedTotal;
+            document.getElementById('stickyTotal').textContent = formattedTotal;
             window.updateReceipt();
             window.calculateChange();
         };
@@ -541,18 +626,34 @@
         let bluetoothDevice = null;
         let printCharacteristic = null;
 
-        window.connectBluetooth = async () => {
+        function setBtStatusMessage(text, styleClass) {
             const btStatus = document.getElementById('btStatus');
+            const mainBtStatusText = document.getElementById('mainBtStatusText');
+            if (btStatus) {
+                btStatus.textContent = text;
+                btStatus.className = styleClass;
+            }
+            if (mainBtStatusText) {
+                mainBtStatusText.textContent = text;
+            }
+        }
+
+        window.connectBluetooth = async () => {
             try {
-                btStatus.textContent = "Status: Mencari Printer...";
-                btStatus.className = "text-yellow-600 text-xs font-bold mb-3 bg-yellow-50 p-2 rounded text-center border border-yellow-200";
+                setBtStatusMessage(
+                    "Status: Mencari Printer...",
+                    "text-yellow-600 text-xs font-bold mb-2.5 bg-yellow-50 p-2 rounded text-center border border-yellow-200"
+                );
 
                 bluetoothDevice = await navigator.bluetooth.requestDevice({
                     acceptAllDevices: true,
                     optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb', 'e7810a71-73ae-499d-8c15-faa9aef0c3f2']
                 });
 
-                btStatus.textContent = "Status: Menghubungkan...";
+                setBtStatusMessage(
+                    "Status: Menghubungkan...",
+                    "text-yellow-600 text-xs font-bold mb-2.5 bg-yellow-50 p-2 rounded text-center border border-yellow-200"
+                );
                 const server = await bluetoothDevice.gatt.connect();
                 const services = await server.getPrimaryServices();
                 
@@ -569,8 +670,10 @@
 
                 if (foundCharacteristic) {
                     printCharacteristic = foundCharacteristic;
-                    btStatus.textContent = "Terhubung: " + bluetoothDevice.name;
-                    btStatus.className = "text-green-700 text-xs font-bold mb-3 bg-green-50 p-2 rounded text-center border border-green-200";
+                    setBtStatusMessage(
+                        "Terhubung: " + bluetoothDevice.name,
+                        "text-green-700 text-xs font-bold mb-2.5 bg-green-50 p-2 rounded text-center border border-green-200"
+                    );
                     document.getElementById('btnPrintBT').disabled = false;
                     document.getElementById('btnPrintBT').classList.remove('opacity-50', 'cursor-not-allowed');
                 } else {
@@ -578,8 +681,10 @@
                 }
             } catch (error) {
                 console.error(error);
-                btStatus.textContent = "Gagal: " + error.message;
-                btStatus.className = "text-red-600 text-xs font-bold mb-3 bg-red-50 p-2 rounded text-center border border-red-200";
+                setBtStatusMessage(
+                    "Gagal: " + error.message,
+                    "text-red-600 text-xs font-bold mb-2.5 bg-red-50 p-2 rounded text-center border border-red-200"
+                );
             }
         };
 
@@ -658,7 +763,7 @@
             if (!printCharacteristic) return;
 
             const btStatus = document.getElementById('btStatus');
-            const originalStatusText = btStatus.textContent;
+            const originalStatusText = btStatus ? btStatus.textContent : "Terhubung";
 
             const storeName = document.getElementById('storeName').value || 'NAMA TOKO';
             const storeAddress = document.getElementById('storeAddress').value || '';
@@ -694,7 +799,10 @@
             text += "ZAMKASIR by Zamroni\n\n\n\n";
 
             try {
-                btStatus.textContent = "Status: Mencetak struk...";
+                setBtStatusMessage(
+                    "Status: Mencetak struk...",
+                    "text-yellow-600 text-xs font-bold mb-2.5 bg-yellow-50 p-2 rounded text-center border border-yellow-200"
+                );
 
                 await sendBytesInChunks(printCharacteristic, new Uint8Array([0x1B, 0x40, 0x0A]));
 
@@ -710,10 +818,15 @@
                 const textBytes = encoder.encode(text);
                 await sendBytesInChunks(printCharacteristic, textBytes);
 
-                btStatus.textContent = originalStatusText;
+                setBtStatusMessage(
+                    originalStatusText,
+                    "text-green-700 text-xs font-bold mb-2.5 bg-green-50 p-2 rounded text-center border border-green-200"
+                );
             } catch (error) {
-                btStatus.textContent = "Error Cetak: " + error.message;
-                btStatus.className = "text-red-600 text-xs font-bold mb-3 bg-red-50 p-2 rounded text-center border border-red-200";
+                setBtStatusMessage(
+                    "Error Cetak: " + error.message,
+                    "text-red-600 text-xs font-bold mb-2.5 bg-red-50 p-2 rounded text-center border border-red-200"
+                );
             }
         };
 
