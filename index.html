@@ -8,9 +8,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="ZAMKASIR">
-    <link id="pwa-manifest" rel="manifest">
     <title>ZAMKASIR - Aplikasi Kasir & Cetak Struk</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
     
@@ -65,13 +65,20 @@
                 padding: 0 !important;
                 margin: 0 !important;
                 border-radius: 0 !important;
+                border: none !important;
+                background: transparent !important;
+            }
+            #receiptPreviewScroll {
+                max-height: none !important;
+                overflow: visible !important;
+                padding: 0 !important;
             }
             #receipt-preview {
                 width: 58mm !important;
                 max-width: 58mm !important;
                 box-shadow: none !important;
                 margin: 0 auto !important;
-                padding: 0 !important;
+                padding: 4px !important;
                 border: none !important;
             }
         }
@@ -120,7 +127,7 @@
         
         <!-- Header App -->
         <header class="no-print bg-blue-600 text-white sticky top-0 z-20 shadow-md">
-            <div class="max-w-3xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="max-w-3xl mx-auto px-4 py-4 flex justify-between items-center gap-2">
                 <div>
                     <h1 class="text-xl md:text-2xl font-bold">ZAMKASIR</h1>
                     <p class="text-xs md:text-sm opacity-80">Pembuat: Zamroni | Siap Cetak Thermal 58mm</p>
@@ -128,7 +135,8 @@
                 <div class="flex items-center gap-2">
                     <button type="button" onclick="openReceiptModal()" class="bg-white text-blue-700 hover:bg-blue-50 px-3 py-2 rounded-md text-xs md:text-sm font-bold shadow transition flex items-center gap-1">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
-                        <span>Struk & Cetak</span>
+                        <span class="hidden sm:inline">Struk & Cetak</span>
+                        <span class="sm:hidden">Struk</span>
                     </button>
                     <button id="btnLogout" class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-md text-xs md:text-sm font-medium shadow transition flex items-center">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1 hidden sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
@@ -143,31 +151,53 @@
             
             <!-- 1. Informasi Toko -->
             <section class="bg-white p-4 md:p-5 rounded-xl border border-gray-200 shadow-sm">
-                <h2 class="text-lg font-bold text-gray-800 mb-3 border-b pb-2">Informasi Toko</h2>
+                <div class="flex justify-between items-center mb-3 border-b pb-2">
+                    <h2 class="text-lg font-bold text-gray-800">Informasi Toko</h2>
+                    <span class="text-[11px] bg-green-100 text-green-700 font-semibold px-2 py-0.5 rounded-full">Tersimpan Otomatis</span>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Nama Toko</label>
-                        <input type="text" id="storeName" placeholder="Toko Maju Jaya" value="Toko Maju Jaya" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" oninput="updateReceipt()">
+                        <input type="text" id="storeName" placeholder="Toko Maju Jaya" value="Toko Maju Jaya" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" oninput="saveStoreInfo(); updateReceipt()">
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Alamat / Nama Jalan Toko</label>
-                        <input type="text" id="storeAddress" placeholder="Jl. Raya Sudirman No. 123" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" oninput="updateReceipt()">
+                        <input type="text" id="storeAddress" placeholder="Jl. Raya Sudirman No. 123" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" oninput="saveStoreInfo(); updateReceipt()">
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Info Rekening / Bayar</label>
-                        <input type="text" id="storeBank" placeholder="BCA 12345 a.n Zamroni" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" oninput="updateReceipt()">
+                        <input type="text" id="storeBank" placeholder="BCA 12345 a.n Zamroni" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" oninput="saveStoreInfo(); updateReceipt()">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Teks Footer Struk (Opsional)</label>
+                        <input type="text" id="storeFooter" placeholder="Terima Kasih! Selamat Belanja" value="Terima Kasih!" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" oninput="saveStoreInfo(); updateReceipt()">
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Logo Toko (Opsional)</label>
-                        <input type="file" id="storeLogo" accept="image/*" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 bg-white text-sm">
+                        <div class="flex gap-2">
+                            <input type="file" id="storeLogo" accept="image/*" class="w-full px-3 py-1.5 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 bg-white text-sm">
+                            <button type="button" id="btnRemoveLogo" onclick="removeStoreLogo()" class="hidden px-2.5 py-1.5 bg-red-50 text-red-600 border border-red-200 rounded-md text-xs font-bold hover:bg-red-100 transition whitespace-nowrap">Hapus</button>
+                        </div>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Nama Kasir</label>
-                        <input type="text" id="cashierName" value="Zamroni" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" oninput="updateReceipt()">
+                        <input type="text" id="cashierName" value="Zamroni" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" oninput="saveStoreInfo(); updateReceipt()">
                     </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal</label>
-                        <input type="datetime-local" id="dateTime" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" oninput="updateReceipt()">
+                    <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal & Waktu</label>
+                            <div class="flex gap-2">
+                                <input type="datetime-local" id="dateTime" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" oninput="updateReceipt()">
+                                <button type="button" onclick="setCurrentDateTime()" title="Set Waktu Sekarang" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 rounded-md text-xs font-bold transition whitespace-nowrap">Sekarang</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">No. Nota</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="invoiceNo" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 font-mono text-sm" oninput="updateReceipt()">
+                                <button type="button" onclick="generateInvoiceNo()" title="Buat Nomor Nota Baru" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 rounded-md text-xs font-bold transition whitespace-nowrap">Acak</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -221,7 +251,13 @@
 
             <!-- 3. Daftar Belanja -->
             <section class="bg-white p-4 md:p-5 rounded-xl border border-gray-200 shadow-sm">
-                <h2 class="text-lg font-bold text-gray-800 mb-3 border-b pb-2">Daftar Belanja</h2>
+                <div class="flex justify-between items-center mb-3 border-b pb-2">
+                    <h2 class="text-lg font-bold text-gray-800">Daftar Belanja</h2>
+                    <button type="button" onclick="resetTransaction()" class="text-xs font-bold bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 px-3 py-1.5 rounded-md transition flex items-center gap-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                        Transaksi Baru
+                    </button>
+                </div>
                 <div class="overflow-x-auto rounded-lg border border-gray-200">
                     <table class="min-w-full divide-y divide-gray-200">
                         <thead class="bg-gray-100">
@@ -251,12 +287,23 @@
                     </div>
                     <div class="w-full sm:w-1/2">
                         <label class="block text-sm font-bold text-gray-700 mb-1">Nominal Bayar (Rp)</label>
-                        <input type="number" id="amountPaid" placeholder="Masukkan uang pembeli" min="0" class="w-full px-4 py-2.5 bg-white border-2 border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg font-bold" oninput="calculateChange()">
+                        <input type="number" id="amountPaid" placeholder="Kosongkan jika belum bayar" min="0" class="w-full px-4 py-2.5 bg-white border-2 border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg font-bold" oninput="calculateChange()">
                     </div>
                 </div>
+
+                <!-- Tombol Nominal Cepat -->
+                <div class="mt-3 flex flex-wrap gap-2">
+                    <button type="button" onclick="setQuickPay('exact')" class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-full shadow-xs transition">Uang Pas</button>
+                    <button type="button" onclick="setQuickPay(10000)" class="px-3 py-1 bg-white hover:bg-blue-100 text-blue-700 border border-blue-300 text-xs font-bold rounded-full transition">10.000</button>
+                    <button type="button" onclick="setQuickPay(20000)" class="px-3 py-1 bg-white hover:bg-blue-100 text-blue-700 border border-blue-300 text-xs font-bold rounded-full transition">20.000</button>
+                    <button type="button" onclick="setQuickPay(50000)" class="px-3 py-1 bg-white hover:bg-blue-100 text-blue-700 border border-blue-300 text-xs font-bold rounded-full transition">50.000</button>
+                    <button type="button" onclick="setQuickPay(100000)" class="px-3 py-1 bg-white hover:bg-blue-100 text-blue-700 border border-blue-300 text-xs font-bold rounded-full transition">100.000</button>
+                    <button type="button" onclick="setQuickPay(0)" class="px-3 py-1 bg-white hover:bg-red-50 text-red-600 border border-red-200 text-xs font-bold rounded-full transition">Hapus</button>
+                </div>
+
                 <div class="mt-4 pt-3 border-t border-blue-200 flex justify-between items-center">
                     <span class="text-base font-bold text-gray-600">Kembalian:</span>
-                    <span id="displayChange" class="text-2xl font-bold text-green-600">Rp 0</span>
+                    <span id="displayChange" class="text-2xl font-bold text-gray-400">Rp 0</span>
                 </div>
             </section>
 
@@ -264,7 +311,7 @@
             <section class="bg-white p-4 md:p-5 rounded-xl border border-gray-200 shadow-sm">
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                     <div>
-                        <h2 class="text-base font-bold text-gray-800">Pratinjau & Cetak Struk</h2>
+                        <h2 class="text-base font-bold text-gray-800">Pratinjau, Cetak & Download Struk</h2>
                         <p id="mainBtStatusText" class="text-xs font-semibold text-gray-500 mt-0.5">Bluetooth: Belum Terhubung</p>
                     </div>
                     <button type="button" onclick="openReceiptModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-5 rounded-lg shadow transition flex items-center justify-center gap-2">
@@ -284,12 +331,12 @@
                 </div>
                 <button type="button" onclick="openReceiptModal()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 px-4 rounded-lg shadow text-xs sm:text-sm transition flex items-center gap-1.5">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
-                    <span>Pratinjau & Cetak</span>
+                    <span>Pratinjau, Cetak & Unduh</span>
                 </button>
             </div>
         </div>
 
-        <!-- Modal Pratinjau & Kontrol Printer -->
+        <!-- Modal Pratinjau & Kontrol Printer + Download -->
         <div id="receiptModal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-70 z-40 flex items-center justify-center p-4 overflow-y-auto backdrop-blur-xs">
             <div id="receiptModalCard" class="bg-gray-100 rounded-2xl shadow-2xl w-full max-w-sm p-4 my-auto border border-gray-200">
                 
@@ -297,15 +344,25 @@
                 <div class="no-print flex justify-between items-center mb-3 pb-2 border-b border-gray-300">
                     <h2 class="font-bold text-gray-800 text-base flex items-center gap-1.5">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
-                        Pratinjau & Cetak Struk
+                        Struk: Cetak & Download
                     </h2>
                     <button type="button" onclick="closeReceiptModal()" class="text-gray-500 hover:text-gray-800 bg-white hover:bg-gray-200 rounded-lg px-2.5 py-1 text-xs font-bold border border-gray-300 transition">
                         Tutup ✕
                     </button>
                 </div>
 
-                <!-- Kontrol Printer -->
-                <div class="no-print bg-white p-3.5 rounded-xl shadow-xs border border-gray-200 mb-4">
+                <!-- Tab Navigasi Sub Menu -->
+                <div class="no-print grid grid-cols-2 gap-1 bg-gray-200 p-1 rounded-xl mb-3">
+                    <button type="button" id="tabBtnCetak" onclick="switchModalTab('cetak')" class="py-1.5 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-xs transition">
+                        Cetak Struk
+                    </button>
+                    <button type="button" id="tabBtnDownload" onclick="switchModalTab('download')" class="py-1.5 rounded-lg text-xs font-bold text-gray-600 hover:text-gray-900 transition">
+                        Download Struk
+                    </button>
+                </div>
+
+                <!-- Panel Sub Menu 1: Cetak Printer -->
+                <div id="panelCetak" class="no-print bg-white p-3.5 rounded-xl shadow-xs border border-gray-200 mb-3">
                     <div id="btStatus" class="text-gray-500 text-xs font-bold mb-2.5 bg-gray-100 p-2 rounded text-center border border-gray-200">
                         Bluetooth: Belum Terhubung
                     </div>
@@ -326,8 +383,31 @@
                     </div>
                 </div>
 
+                <!-- Panel Sub Menu 2: Download Struk -->
+                <div id="panelDownload" class="hidden no-print bg-white p-3.5 rounded-xl shadow-xs border border-gray-200 mb-3">
+                    <div id="downloadStatus" class="hidden text-xs font-bold mb-2.5 p-2 rounded text-center border"></div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="downloadReceiptImage('png')" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-2 rounded-lg shadow text-xs font-bold transition flex flex-col items-center justify-center gap-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                            Download PNG
+                        </button>
+                        <button type="button" onclick="downloadReceiptImage('jpeg')" class="bg-sky-600 hover:bg-sky-700 text-white py-2.5 px-2 rounded-lg shadow text-xs font-bold transition flex flex-col items-center justify-center gap-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                            Download JPG
+                        </button>
+                        <button type="button" onclick="downloadReceiptTXT()" class="bg-gray-700 hover:bg-gray-800 text-white py-2 px-2 rounded-lg shadow text-xs font-bold transition flex items-center justify-center gap-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                            Unduh TXT
+                        </button>
+                        <button type="button" onclick="shareReceiptImage()" class="bg-green-500 hover:bg-green-600 text-white py-2 px-2 rounded-lg shadow text-xs font-bold transition flex items-center justify-center gap-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg>
+                            Kirim / Share
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Pratinjau Kertas Thermal 58mm -->
-                <div class="max-h-[52vh] overflow-y-auto py-1">
+                <div id="receiptPreviewScroll" class="max-h-[48vh] overflow-y-auto py-1">
                     <div id="receipt-preview" class="bg-white p-3 shadow-md w-[220px] max-w-[58mm] receipt-font text-[11px] mx-auto relative border border-gray-200">
                         <div class="text-center mb-2">
                             <img id="receiptLogoImg" src="" class="hidden mx-auto mb-2 max-w-[80px] max-h-[80px] object-contain grayscale" alt="Logo">
@@ -338,7 +418,10 @@
 
                         <div class="text-[10px] mb-2 font-bold">
                             <div class="flex justify-between">
-                                <span>Tgl:</span><span id="receiptDate"></span>
+                                <span>No :</span><span id="receiptInvoiceNo">-</span>
+                            </div>
+                            <div class="flex justify-between mt-0.5">
+                                <span>Tgl:</span><span id="receiptDate">-</span>
                             </div>
                             <div class="flex justify-between mt-0.5">
                                 <span>Ksr:</span><span id="receiptCashier">-</span>
@@ -346,7 +429,7 @@
                             <div class="receipt-dashed-line"></div>
                         </div>
 
-                        <div id="receiptItems" class="text-[11px] mb-2 min-h-[50px]">
+                        <div id="receiptItems" class="text-[11px] mb-2 min-h-[40px]">
                         </div>
 
                         <div class="receipt-dashed-line"></div>
@@ -356,18 +439,17 @@
                                 <span>TOTAL:</span>
                                 <span id="receiptTotal">Rp 0</span>
                             </div>
-                            <div class="flex justify-between mb-1">
+                            <div id="receiptPaidRow" class="hidden flex justify-between mb-1">
                                 <span>BAYAR:</span>
                                 <span id="receiptPaid">Rp 0</span>
                             </div>
-                            <div class="flex justify-between mb-2">
+                            <div id="receiptChangeRow" class="hidden flex justify-between mb-2">
                                 <span>KEMBALI:</span>
                                 <span id="receiptChange">Rp 0</span>
                             </div>
                             <div class="receipt-dashed-line"></div>
                             <div id="receiptBankInfo" class="text-center font-bold mt-1 text-[10px] hidden"></div>
-                            <div class="text-center font-bold mt-2">TERIMA KASIH</div>
-                            <div class="text-center text-[9px] text-gray-600 mt-0.5">ZAMKASIR by Zamroni</div>
+                            <div id="receiptFooterText" class="text-center font-bold mt-2">Terima Kasih!</div>
                         </div>
                     </div>
                 </div>
@@ -385,20 +467,19 @@
         const btnLogin = document.getElementById('btnLogin');
         const cashierNameInput = document.getElementById('cashierName');
 
-        // Cek Sesi Login (Password: Za83m3wk)
+        // Cek Sesi Login
         if (localStorage.getItem('isLoggedIn') === 'true') {
             loginScreen.classList.add('hidden');
             mainApp.classList.remove('hidden');
             mainApp.classList.add('flex');
-            cashierNameInput.value = localStorage.getItem('cashierName') || 'Zamroni';
         }
 
         loginForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            const email = document.getElementById('authEmail').value;
+            const email = document.getElementById('authEmail').value.trim();
             const password = document.getElementById('authPassword').value;
             
-            if(btnLogin) {
+            if (btnLogin) {
                 btnLogin.disabled = true;
                 btnLogin.innerHTML = "Memproses...";
             }
@@ -406,24 +487,22 @@
 
             if (email === 'admin@toko.com' && password === 'Za83m3wk') {
                 localStorage.setItem('isLoggedIn', 'true');
-                localStorage.setItem('cashierName', 'Zamroni');
-                
                 loginScreen.classList.add('hidden');
                 mainApp.classList.remove('hidden');
                 mainApp.classList.add('flex');
                 
-                cashierNameInput.value = 'Zamroni';
+                loadStoreInfo();
                 if (window.updateReceipt) window.updateReceipt();
                 
                 document.getElementById('authPassword').value = '';
-                if(btnLogin) {
+                if (btnLogin) {
                     btnLogin.disabled = false;
                     btnLogin.innerHTML = "Masuk";
                 }
             } else {
                 authError.textContent = "Email atau password salah!";
                 authError.classList.remove('hidden');
-                if(btnLogin) {
+                if (btnLogin) {
                     btnLogin.disabled = false;
                     btnLogin.innerHTML = "Masuk";
                 }
@@ -440,9 +519,133 @@
         let cartItems = [];
         let totalBelanja = 0;
 
+        // Helper Format Angka & Rupiah (Titik pemisah ribuan)
+        const formatAngka = (number) => {
+            return new Intl.NumberFormat('id-ID', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(Math.round(number));
+        };
+
+        const formatRupiah = (number) => {
+            return 'Rp ' + formatAngka(number);
+        };
+
+        function formatLine(left, right, width = 32) {
+            let leftStr = String(left);
+            let rightStr = String(right);
+            let spaceLen = width - leftStr.length - rightStr.length;
+            if (spaceLen > 0) return leftStr + ' '.repeat(spaceLen) + rightStr;
+            return leftStr + ' ' + rightStr; 
+        }
+
+        // --- TANGGAL & NOMOR NOTA OTOMATIS ---
+        window.setCurrentDateTime = () => {
+            const now = new Date();
+            const tzOffset = now.getTimezoneOffset() * 60000;
+            const localISOTime = new Date(now - tzOffset).toISOString().slice(0, 16);
+            document.getElementById('dateTime').value = localISOTime;
+            updateReceipt();
+        };
+
+        window.generateInvoiceNo = () => {
+            const now = new Date();
+            const yy = String(now.getFullYear()).slice(-2);
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const rand = String(Math.floor(100 + Math.random() * 900));
+            document.getElementById('invoiceNo').value = `INV-${yy}${mm}${dd}-${rand}`;
+            updateReceipt();
+        };
+
+        // --- SIMPAN & MUAT INFO TOKO + LOGO KE LOCALSTORAGE ---
+        window.saveStoreInfo = () => {
+            const info = {
+                storeName: document.getElementById('storeName').value,
+                storeAddress: document.getElementById('storeAddress').value,
+                storeBank: document.getElementById('storeBank').value,
+                storeFooter: document.getElementById('storeFooter').value,
+                cashierName: document.getElementById('cashierName').value
+            };
+            localStorage.setItem('zamkasir_store_info', JSON.stringify(info));
+        };
+
+        function loadStoreInfo() {
+            const saved = localStorage.getItem('zamkasir_store_info');
+            if (saved) {
+                try {
+                    const info = JSON.parse(saved);
+                    if (info.storeName !== undefined) document.getElementById('storeName').value = info.storeName;
+                    if (info.storeAddress !== undefined) document.getElementById('storeAddress').value = info.storeAddress;
+                    if (info.storeBank !== undefined) document.getElementById('storeBank').value = info.storeBank;
+                    if (info.storeFooter !== undefined) document.getElementById('storeFooter').value = info.storeFooter;
+                    if (info.cashierName !== undefined) document.getElementById('cashierName').value = info.cashierName;
+                } catch (e) {}
+            }
+            const savedLogo = localStorage.getItem('zamkasir_store_logo');
+            const logoImg = document.getElementById('receiptLogoImg');
+            const btnRemoveLogo = document.getElementById('btnRemoveLogo');
+            if (savedLogo) {
+                logoImg.src = savedLogo;
+                logoImg.classList.remove('hidden');
+                if (btnRemoveLogo) btnRemoveLogo.classList.remove('hidden');
+            }
+        }
+
+        window.removeStoreLogo = () => {
+            localStorage.removeItem('zamkasir_store_logo');
+            document.getElementById('storeLogo').value = '';
+            const logoImg = document.getElementById('receiptLogoImg');
+            logoImg.src = '';
+            logoImg.classList.add('hidden');
+            document.getElementById('btnRemoveLogo').classList.add('hidden');
+        };
+
+        document.getElementById('storeLogo').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            const logoImg = document.getElementById('receiptLogoImg');
+            const btnRemoveLogo = document.getElementById('btnRemoveLogo');
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    logoImg.src = ev.target.result;
+                    logoImg.classList.remove('hidden');
+                    if (btnRemoveLogo) btnRemoveLogo.classList.remove('hidden');
+                    try {
+                        localStorage.setItem('zamkasir_store_logo', ev.target.result);
+                    } catch (err) {
+                        console.warn('Ukuran logo terlalu besar untuk disimpan otomatis.');
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // --- TAB MODAL (CETAK / DOWNLOAD) ---
+        window.switchModalTab = (tab) => {
+            const btnCetak = document.getElementById('tabBtnCetak');
+            const btnDownload = document.getElementById('tabBtnDownload');
+            const panelCetak = document.getElementById('panelCetak');
+            const panelDownload = document.getElementById('panelDownload');
+
+            if (tab === 'cetak') {
+                btnCetak.className = "py-1.5 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-xs transition";
+                btnDownload.className = "py-1.5 rounded-lg text-xs font-bold text-gray-600 hover:text-gray-900 transition";
+                panelCetak.classList.remove('hidden');
+                panelDownload.classList.add('hidden');
+            } else {
+                btnDownload.className = "py-1.5 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-xs transition";
+                btnCetak.className = "py-1.5 rounded-lg text-xs font-bold text-gray-600 hover:text-gray-900 transition";
+                panelDownload.classList.remove('hidden');
+                panelCetak.classList.add('hidden');
+            }
+        };
+
         window.openReceiptModal = () => {
-            if (window.updateReceipt) window.updateReceipt();
-            if (window.calculateChange) window.calculateChange();
+            if (!document.getElementById('dateTime').value) setCurrentDateTime();
+            if (!document.getElementById('invoiceNo').value) generateInvoiceNo();
+            updateReceipt();
+            calculateChange();
             const modal = document.getElementById('receiptModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -455,41 +658,10 @@
         };
 
         document.getElementById('receiptModal').addEventListener('click', function(e) {
-            if (e.target === this) {
-                closeReceiptModal();
-            }
+            if (e.target === this) closeReceiptModal();
         });
 
-        const formatRupiah = (number) => {
-            return new Intl.NumberFormat('id-ID', {
-                style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0
-            }).format(number);
-        };
-
-        function formatLine(left, right, width = 32) {
-            let leftStr = String(left);
-            let rightStr = String(right);
-            let spaceLen = width - leftStr.length - rightStr.length;
-            if (spaceLen > 0) return leftStr + ' '.repeat(spaceLen) + rightStr;
-            return leftStr + ' ' + rightStr; 
-        }
-
-        document.getElementById('storeLogo').addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            const logoImg = document.getElementById('receiptLogoImg');
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = e => {
-                    logoImg.src = e.target.result;
-                    logoImg.classList.remove('hidden');
-                };
-                reader.readAsDataURL(file);
-            } else {
-                logoImg.src = "";
-                logoImg.classList.add('hidden');
-            }
-        });
-
+        // --- MANAJEMEN KERANJANG ---
         document.getElementById('itemForm').addEventListener('submit', function(e) {
             e.preventDefault();
             const name = document.getElementById('itemName').value.trim();
@@ -525,12 +697,18 @@
                     
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
-                        <td class="px-3 py-3 text-sm font-medium text-gray-900">${item.name}</td>
+                        <td class="px-3 py-3 text-sm font-medium text-gray-900">
+                            ${item.name}
+                            <div class="text-[11px] text-gray-500 sm:hidden">${formatRupiah(item.price)} / ${item.unit}</div>
+                        </td>
                         <td class="px-3 py-3 text-sm text-gray-500 text-right hidden sm:table-cell">${formatRupiah(item.price)}</td>
-                        <td class="px-3 py-3 text-sm text-gray-500 text-center">${item.qty} ${item.unit}</td>
+                        <td class="px-3 py-3 text-sm text-gray-700 text-center">
+                            <input type="number" value="${item.qty}" min="0.01" step="any" onchange="updateItemQty(${index}, this.value)" class="w-16 text-center border border-gray-300 rounded px-1 py-0.5 text-xs font-semibold">
+                            <span class="text-xs text-gray-500 block sm:inline">${item.unit}</span>
+                        </td>
                         <td class="px-3 py-3 text-sm font-bold text-gray-900 text-right">${formatRupiah(item.subtotal)}</td>
                         <td class="px-3 py-3 text-sm text-center">
-                            <button type="button" onclick="removeItem(${index})" class="text-red-600 hover:text-white bg-red-50 hover:bg-red-500 px-3 py-1.5 rounded text-xs font-bold transition">Hapus</button>
+                            <button type="button" onclick="removeItem(${index})" class="text-red-600 hover:text-white bg-red-50 hover:bg-red-500 px-2.5 py-1 rounded text-xs font-bold transition">Hapus</button>
                         </td>
                     `;
                     tableBody.appendChild(tr);
@@ -540,7 +718,7 @@
                     div.innerHTML = `
                         <div class="flex justify-between font-bold"><span>${item.name}</span></div>
                         <div class="flex justify-between text-[11px] text-gray-800">
-                            <span>  ${item.qty} ${item.unit} x ${formatRupiah(item.price).replace('Rp', '')}</span>
+                            <span>  ${item.qty} ${item.unit} x ${formatAngka(item.price)}</span>
                             <span>${formatRupiah(item.subtotal)}</span>
                         </div>
                     `;
@@ -555,33 +733,74 @@
             window.calculateChange();
         };
 
+        window.updateItemQty = (index, newQtyVal) => {
+            const qty = parseFloat(newQtyVal);
+            if (!isNaN(qty) && qty > 0) {
+                cartItems[index].qty = qty;
+                cartItems[index].subtotal = cartItems[index].price * qty;
+                renderCart();
+            }
+        };
+
         window.removeItem = (index) => {
             cartItems.splice(index, 1); 
             renderCart();
         };
 
+        window.resetTransaction = () => {
+            if (cartItems.length > 0 || document.getElementById('amountPaid').value) {
+                if (!confirm('Kosongkan keranjang dan mulai transaksi baru?')) return;
+            }
+            cartItems = [];
+            document.getElementById('amountPaid').value = '';
+            setCurrentDateTime();
+            generateInvoiceNo();
+            renderCart();
+        };
+
+        window.setQuickPay = (amount) => {
+            const input = document.getElementById('amountPaid');
+            if (amount === 'exact') {
+                input.value = totalBelanja > 0 ? Math.round(totalBelanja) : '';
+            } else if (amount === 0) {
+                input.value = '';
+            } else {
+                input.value = amount;
+            }
+            calculateChange();
+        };
+
         window.calculateChange = () => {
-            const amountInput = document.getElementById('amountPaid').value;
-            const amountPaid = amountInput ? parseFloat(amountInput) : 0;
+            const amountRaw = document.getElementById('amountPaid').value;
+            const hasPaidInput = amountRaw !== '' && !isNaN(parseFloat(amountRaw)) && parseFloat(amountRaw) > 0;
+            const amountPaid = hasPaidInput ? parseFloat(amountRaw) : 0;
             const change = amountPaid - totalBelanja;
             
             const displayChange = document.getElementById('displayChange');
+            const receiptPaidRow = document.getElementById('receiptPaidRow');
+            const receiptChangeRow = document.getElementById('receiptChangeRow');
+            const receiptPaid = document.getElementById('receiptPaid');
             const receiptChange = document.getElementById('receiptChange');
 
-            document.getElementById('receiptPaid').textContent = formatRupiah(amountPaid);
-
-            if (amountPaid === 0 || isNaN(amountPaid)) {
+            if (!hasPaidInput) {
                 displayChange.textContent = "Rp 0"; 
                 displayChange.className = "text-2xl font-bold text-gray-400";
-                receiptChange.textContent = "Rp 0";
-            } else if (change < 0) {
-                displayChange.textContent = "Kurang " + formatRupiah(Math.abs(change)); 
-                displayChange.className = "text-2xl font-bold text-red-600";
-                receiptChange.textContent = "-" + formatRupiah(Math.abs(change));
+                receiptPaidRow.classList.add('hidden');
+                receiptChangeRow.classList.add('hidden');
             } else {
-                displayChange.textContent = formatRupiah(change); 
-                displayChange.className = "text-2xl font-bold text-green-600";
-                receiptChange.textContent = formatRupiah(change);
+                receiptPaid.textContent = formatRupiah(amountPaid);
+                receiptPaidRow.classList.remove('hidden');
+                receiptChangeRow.classList.remove('hidden');
+
+                if (change < 0) {
+                    displayChange.textContent = "Kurang " + formatRupiah(Math.abs(change)); 
+                    displayChange.className = "text-2xl font-bold text-red-600";
+                    receiptChange.textContent = "-" + formatRupiah(Math.abs(change));
+                } else {
+                    displayChange.textContent = formatRupiah(change); 
+                    displayChange.className = "text-2xl font-bold text-green-600";
+                    receiptChange.textContent = formatRupiah(change);
+                }
             }
         };
 
@@ -590,39 +809,168 @@
             let formattedDate = '-';
             if (dateInput) {
                 const dateObj = new Date(dateInput);
-                formattedDate = dateObj.toLocaleString('id-ID', {day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit'}).replace(',', '');
+                formattedDate = dateObj.toLocaleString('id-ID', {
+                    day: '2-digit', month: '2-digit', year: '2-digit',
+                    hour: '2-digit', minute: '2-digit'
+                }).replace(',', '');
             }
 
             document.getElementById('receiptStoreName').textContent = document.getElementById('storeName').value || 'NAMA TOKO';
             document.getElementById('receiptCashier').textContent = document.getElementById('cashierName').value || '-';
+            document.getElementById('receiptInvoiceNo').textContent = document.getElementById('invoiceNo').value || '-';
             document.getElementById('receiptDate').textContent = formattedDate;
             document.getElementById('receiptTotal').textContent = formatRupiah(totalBelanja);
             
             const addressElement = document.getElementById('receiptStoreAddress');
-            const addressInput = document.getElementById('storeAddress').value;
-            if (addressElement) {
-                if (addressInput) {
-                    addressElement.textContent = addressInput;
-                    addressElement.classList.remove('hidden');
-                } else {
-                    addressElement.textContent = "";
-                    addressElement.classList.add('hidden');
-                }
+            const addressInput = document.getElementById('storeAddress').value.trim();
+            if (addressInput) {
+                addressElement.textContent = addressInput;
+                addressElement.classList.remove('hidden');
+            } else {
+                addressElement.textContent = "";
+                addressElement.classList.add('hidden');
             }
 
             const bankElement = document.getElementById('receiptBankInfo');
-            const bankInput = document.getElementById('storeBank').value;
-            if(bankElement) {
-                if(bankInput) {
-                    bankElement.textContent = "Pembayaran via: " + bankInput;
-                    bankElement.classList.remove('hidden');
-                } else {
-                    bankElement.textContent = "";
-                    bankElement.classList.add('hidden');
-                }
+            const bankInput = document.getElementById('storeBank').value.trim();
+            if (bankInput) {
+                bankElement.textContent = "Pembayaran via: " + bankInput;
+                bankElement.classList.remove('hidden');
+            } else {
+                bankElement.textContent = "";
+                bankElement.classList.add('hidden');
+            }
+
+            const footerEl = document.getElementById('receiptFooterText');
+            const footerInput = document.getElementById('storeFooter').value.trim();
+            footerEl.textContent = footerInput || '';
+        };
+
+        // --- FUNGSI MEMBUAT TEKS STRUK (DIPAKAI BLUETOOTH & UNDUH TXT) ---
+        function buildReceiptText() {
+            const storeName = document.getElementById('storeName').value || 'NAMA TOKO';
+            const storeAddress = document.getElementById('storeAddress').value.trim();
+            const cashierName = document.getElementById('cashierName').value || '-';
+            const invoiceNo = document.getElementById('invoiceNo').value || '-';
+            const storeBank = document.getElementById('storeBank').value.trim();
+            const storeFooter = document.getElementById('storeFooter').value.trim();
+            const amountRaw = document.getElementById('amountPaid').value;
+            const hasPaidInput = amountRaw !== '' && !isNaN(parseFloat(amountRaw)) && parseFloat(amountRaw) > 0;
+            const amountPaid = hasPaidInput ? parseFloat(amountRaw) : 0;
+            const change = amountPaid - totalBelanja;
+            const dateStr = document.getElementById('receiptDate').textContent;
+
+            let text = "";
+            text += storeName.toUpperCase() + "\n";
+            if (storeAddress) text += storeAddress + "\n";
+            text += "--------------------------------\n";
+            text += "No   : " + invoiceNo + "\n";
+            text += "Tgl  : " + dateStr + "\n";
+            text += "Kasir: " + cashierName + "\n";
+            text += "--------------------------------\n";
+            
+            cartItems.forEach(item => {
+                text += item.name.substring(0, 32) + "\n";
+                let leftPart = `  ${item.qty} ${item.unit} x ${formatAngka(item.price)}`;
+                text += formatLine(leftPart, formatAngka(item.subtotal), 32) + "\n";
+            });
+            
+            text += "--------------------------------\n";
+            text += formatLine("TOTAL", `Rp ${formatAngka(totalBelanja)}`) + "\n";
+            if (hasPaidInput) {
+                text += formatLine("BAYAR", `Rp ${formatAngka(amountPaid)}`) + "\n";
+                const changeText = change < 0 ? `-Rp ${formatAngka(Math.abs(change))}` : `Rp ${formatAngka(change)}`;
+                text += formatLine("KEMBALI", changeText) + "\n";
+            }
+            text += "--------------------------------\n";
+            if (storeBank) text += "Pembayaran via: " + storeBank + "\n";
+            if (storeFooter) text += storeFooter + "\n";
+            return text;
+        }
+
+        // --- FUNGSI SUB MENU DOWNLOAD STRUK ---
+        function setDownloadStatus(msg, isError = false) {
+            const el = document.getElementById('downloadStatus');
+            if (!el) return;
+            el.textContent = msg;
+            el.className = isError
+                ? "text-red-600 text-xs font-bold mb-2.5 bg-red-50 p-2 rounded text-center border border-red-200"
+                : "text-green-700 text-xs font-bold mb-2.5 bg-green-50 p-2 rounded text-center border border-green-200";
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 3000);
+        }
+
+        function getReceiptFilename(ext) {
+            const inv = (document.getElementById('invoiceNo').value || 'STRUK').replace(/[^a-zA-Z0-9_-]/g, '');
+            return `Struk_${inv}.${ext}`;
+        }
+
+        window.downloadReceiptImage = async (format = 'png') => {
+            const receiptEl = document.getElementById('receipt-preview');
+            if (typeof html2canvas === 'undefined') {
+                setDownloadStatus("Gagal memuat library gambar. Cek koneksi internet.", true);
+                return;
+            }
+            try {
+                setDownloadStatus("Menyiapkan gambar struk...");
+                const canvas = await html2canvas(receiptEl, {
+                    scale: 3,
+                    backgroundColor: '#ffffff',
+                    useCORS: true
+                });
+                const mime = format === 'jpeg' ? 'image/jpeg' : 'image/png';
+                const dataUrl = canvas.toDataURL(mime, 0.95);
+                const link = document.createElement('a');
+                link.download = getReceiptFilename(format === 'jpeg' ? 'jpg' : 'png');
+                link.href = dataUrl;
+                link.click();
+                setDownloadStatus(`Berhasil mengunduh ${format.toUpperCase()}!`);
+            } catch (err) {
+                console.error(err);
+                setDownloadStatus("Gagal membuat gambar struk.", true);
             }
         };
 
+        window.downloadReceiptTXT = () => {
+            const content = buildReceiptText();
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.download = getReceiptFilename('txt');
+            link.href = url;
+            link.click();
+            URL.revokeObjectURL(url);
+            setDownloadStatus("Berhasil mengunduh file TXT!");
+        };
+
+        window.shareReceiptImage = async () => {
+            const receiptEl = document.getElementById('receipt-preview');
+            if (typeof html2canvas === 'undefined') {
+                setDownloadStatus("Gagal memuat library gambar. Cek koneksi internet.", true);
+                return;
+            }
+            try {
+                const canvas = await html2canvas(receiptEl, { scale: 3, backgroundColor: '#ffffff', useCORS: true });
+                canvas.toBlob(async (blob) => {
+                    const file = new File([blob], getReceiptFilename('png'), { type: 'image/png' });
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        await navigator.share({
+                            title: 'Struk ' + (document.getElementById('storeName').value || 'ZAMKASIR'),
+                            files: [file]
+                        });
+                        setDownloadStatus("Struk siap dibagikan!");
+                    } else {
+                        // Fallback otomatis download jika browser tidak mendukung Web Share file
+                        downloadReceiptImage('png');
+                    }
+                }, 'image/png');
+            } catch (err) {
+                console.error(err);
+                setDownloadStatus("Gagal membagikan struk.", true);
+            }
+        };
+
+        // --- BLUETOOTH THERMAL PRINTER ---
         let bluetoothDevice = null;
         let printCharacteristic = null;
 
@@ -688,7 +1036,6 @@
             }
         };
 
-        // --- FUNGSI KONVERSI LOGO KE BITMAP ESC/POS (GS v 0) ---
         function getLogoEscPosBytes(imgElement, maxWidth = 160) {
             const canvas = document.createElement('canvas');
             const ctx = canvas.getContext('2d');
@@ -766,37 +1113,45 @@
             const originalStatusText = btStatus ? btStatus.textContent : "Terhubung";
 
             const storeName = document.getElementById('storeName').value || 'NAMA TOKO';
-            const storeAddress = document.getElementById('storeAddress').value || '';
+            const storeAddress = document.getElementById('storeAddress').value.trim();
             const cashierName = document.getElementById('cashierName').value || '-';
-            const storeBank = document.getElementById('storeBank').value || '';
-            const amountPaid = document.getElementById('amountPaid').value ? parseFloat(document.getElementById('amountPaid').value) : 0;
+            const invoiceNo = document.getElementById('invoiceNo').value || '-';
+            const storeBank = document.getElementById('storeBank').value.trim();
+            const storeFooter = document.getElementById('storeFooter').value.trim();
+            const amountRaw = document.getElementById('amountPaid').value;
+            const hasPaidInput = amountRaw !== '' && !isNaN(parseFloat(amountRaw)) && parseFloat(amountRaw) > 0;
+            const amountPaid = hasPaidInput ? parseFloat(amountRaw) : 0;
             const change = amountPaid - totalBelanja;
             const dateStr = document.getElementById('receiptDate').textContent;
             
-            let text = "\x1B\x61\x01";
+            let text = "\x1B\x61\x01"; // Center
             text += storeName.toUpperCase() + "\n";
             if (storeAddress) text += storeAddress + "\n";
-            text += "--------------------------------\n\x1B\x61\x00";
+            text += "--------------------------------\n\x1B\x61\x00"; // Left
             
+            text += "No   : " + invoiceNo + "\n";
             text += "Tgl  : " + dateStr + "\n";
             text += "Kasir: " + cashierName + "\n";
             text += "--------------------------------\n";
             
             cartItems.forEach(item => {
                 text += item.name.substring(0, 32) + "\n";
-                let leftPart = `  ${item.qty} ${item.unit} x ${item.price}`;
-                text += formatLine(leftPart, `${item.subtotal}`, 32) + "\n";
+                let leftPart = `  ${item.qty} ${item.unit} x ${formatAngka(item.price)}`;
+                text += formatLine(leftPart, formatAngka(item.subtotal), 32) + "\n";
             });
             
             text += "--------------------------------\n";
-            text += formatLine("TOTAL", `Rp ${totalBelanja}`) + "\n";
-            text += formatLine("BAYAR", `Rp ${amountPaid}`) + "\n";
-            text += formatLine("KEMBALI", `Rp ${change}`) + "\n";
-            text += "--------------------------------\n\x1B\x61\x01";
+            text += formatLine("TOTAL", `Rp ${formatAngka(totalBelanja)}`) + "\n";
+            if (hasPaidInput) {
+                text += formatLine("BAYAR", `Rp ${formatAngka(amountPaid)}`) + "\n";
+                const changeText = change < 0 ? `-Rp ${formatAngka(Math.abs(change))}` : `Rp ${formatAngka(change)}`;
+                text += formatLine("KEMBALI", changeText) + "\n";
+            }
+            text += "--------------------------------\n\x1B\x61\x01"; // Center
             
             if (storeBank) text += "Pembayaran via: " + storeBank + "\n";
-            text += "Terima Kasih!\n";
-            text += "ZAMKASIR by Zamroni\n\n\n\n";
+            if (storeFooter) text += storeFooter + "\n";
+            text += "\n\n\n";
 
             try {
                 setBtStatusMessage(
@@ -830,54 +1185,13 @@
             }
         };
 
-        // --- INISIALISASI PWA (AGAR BISA DIINSTAL DI HP) ---
-        (function initPWA() {
-            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#2563eb"/><text x="96" y="114" font-family="Arial,sans-serif" font-size="64" font-weight="bold" fill="#ffffff" text-anchor="middle">ZK</text></svg>`;
-            const iconUrl = "data:image/svg+xml;base64," + btoa(svgIcon);
-
-            const manifestData = {
-                name: "ZAMKASIR - Aplikasi Kasir & Cetak Struk",
-                short_name: "ZAMKASIR",
-                start_url: "./",
-                display: "standalone",
-                background_color: "#f3f4f6",
-                theme_color: "#2563eb",
-                icons: [
-                    {
-                        src: iconUrl,
-                        sizes: "192x192",
-                        type: "image/svg+xml",
-                        purpose: "any maskable"
-                    }
-                ]
-            };
-
-            const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: "application/json" });
-            const manifestLink = document.getElementById("pwa-manifest");
-            if (manifestLink) {
-                manifestLink.href = URL.createObjectURL(manifestBlob);
-            }
-
-            if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-                const swCode = `
-                    const CACHE_NAME = "zamkasir-v1";
-                    self.addEventListener("install", (event) => {
-                        event.waitUntil(
-                            caches.open(CACHE_NAME).then((cache) => cache.addAll(["./"]))
-                        );
-                        self.skipWaiting();
-                    });
-                    self.addEventListener("fetch", (event) => {
-                        if (event.request.method !== "GET") return;
-                        event.respondWith(
-                            caches.match(event.request).then((cached) => cached || fetch(event.request).catch(() => cached))
-                        );
-                    });
-                `;
-                const swBlob = new Blob([swCode], { type: "application/javascript" });
-                navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-            }
-        })();
+        // --- INISIALISASI AWAL ---
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStoreInfo();
+            setCurrentDateTime();
+            generateInvoiceNo();
+            renderCart();
+        });
     </script>
 </body>
 </html>
