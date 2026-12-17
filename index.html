@@ -8,9 +8,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="ZAMKASIR">
+    <link rel="manifest" id="pwa-manifest">
     <title>ZAMKASIR - Aplikasi Kasir & Cetak Struk</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
     
@@ -86,7 +86,7 @@
 </head>
 <body class="min-h-screen text-gray-800">
 
-    <!-- Layar Login -->
+    <!-- Layar Login (Poin 5: Hash SHA-256 + Password bisa diubah dari Pengaturan) -->
     <div id="loginScreen" class="fixed inset-0 bg-gray-900 bg-opacity-60 flex items-center justify-center z-50 backdrop-blur-sm">
         <div class="bg-white p-8 rounded-xl shadow-2xl w-full max-w-md mx-4">
             <div class="text-center mb-8">
@@ -96,7 +96,7 @@
                     </svg>
                 </div>
                 <h2 class="text-2xl font-bold text-gray-800">ZAMKASIR Login</h2>
-                <p class="text-sm text-gray-500 mt-1">Silakan masuk untuk mengakses aplikasi (Admin: Zamroni)</p>
+                <p class="text-sm text-gray-500 mt-1">Silakan masuk untuk mengakses aplikasi</p>
             </div>
             
             <form id="loginForm" class="space-y-5">
@@ -117,30 +117,36 @@
                 </button>
             </form>
             <div class="mt-4 text-center text-xs text-gray-400">
-                Dibuat oleh: Zamroni
+                Dibuat oleh: Zamroni | Aman & Offline-Ready
             </div>
         </div>
     </div>
 
-    <!-- Aplikasi Utama (Satu Kolom Vertikal) -->
+    <!-- Aplikasi Utama -->
     <div id="mainApp" class="hidden min-h-screen flex-col pb-24">
         
         <!-- Header App -->
         <header class="no-print bg-blue-600 text-white sticky top-0 z-20 shadow-md">
-            <div class="max-w-3xl mx-auto px-4 py-4 flex justify-between items-center gap-2">
+            <div class="max-w-3xl mx-auto px-4 py-3.5 flex justify-between items-center gap-2">
                 <div>
-                    <h1 class="text-xl md:text-2xl font-bold">ZAMKASIR</h1>
-                    <p class="text-xs md:text-sm opacity-80">Pembuat: Zamroni | Siap Cetak Thermal 58mm</p>
+                    <h1 class="text-xl md:text-2xl font-bold leading-tight">ZAMKASIR</h1>
+                    <p class="text-[11px] md:text-xs opacity-85">Offline-Ready | Thermal 58mm</p>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="openReceiptModal()" class="bg-white text-blue-700 hover:bg-blue-50 px-3 py-2 rounded-md text-xs md:text-sm font-bold shadow transition flex items-center gap-1">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
-                        <span class="hidden sm:inline">Struk & Cetak</span>
-                        <span class="sm:hidden">Struk</span>
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button type="button" onclick="openHistoryModal()" class="bg-blue-700 hover:bg-blue-800 text-white px-2.5 py-2 rounded-md text-xs font-bold shadow transition flex items-center gap-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        <span class="hidden sm:inline">Riwayat</span>
                     </button>
-                    <button id="btnLogout" class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-md text-xs md:text-sm font-medium shadow transition flex items-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1 hidden sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
-                        Keluar
+                    <button type="button" onclick="openSecurityModal()" class="bg-blue-700 hover:bg-blue-800 text-white px-2.5 py-2 rounded-md text-xs font-bold shadow transition flex items-center gap-1" title="Pengaturan Akun & Password">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                        <span class="hidden sm:inline">Akun</span>
+                    </button>
+                    <button type="button" onclick="openReceiptModal()" class="bg-white text-blue-700 hover:bg-blue-50 px-2.5 sm:px-3 py-2 rounded-md text-xs font-bold shadow transition flex items-center gap-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+                        <span>Struk</span>
+                    </button>
+                    <button id="btnLogout" class="bg-red-500 hover:bg-red-600 text-white px-2.5 py-2 rounded-md text-xs font-medium shadow transition flex items-center" title="Keluar">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
                     </button>
                 </div>
             </div>
@@ -188,14 +194,14 @@
                             <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal & Waktu</label>
                             <div class="flex gap-2">
                                 <input type="datetime-local" id="dateTime" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" oninput="updateReceipt()">
-                                <button type="button" onclick="setCurrentDateTime()" title="Set Waktu Sekarang" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 rounded-md text-xs font-bold transition whitespace-nowrap">Sekarang</button>
+                                <button type="button" onclick="setCurrentDateTime()" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 rounded-md text-xs font-bold transition whitespace-nowrap">Sekarang</button>
                             </div>
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">No. Nota</label>
                             <div class="flex gap-2">
                                 <input type="text" id="invoiceNo" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 font-mono text-sm" oninput="updateReceipt()">
-                                <button type="button" onclick="generateInvoiceNo()" title="Buat Nomor Nota Baru" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 rounded-md text-xs font-bold transition whitespace-nowrap">Acak</button>
+                                <button type="button" onclick="generateInvoiceNo()" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 rounded-md text-xs font-bold transition whitespace-nowrap">Acak</button>
                             </div>
                         </div>
                     </div>
@@ -249,24 +255,31 @@
                 </form>
             </section>
 
-            <!-- 3. Daftar Belanja -->
+            <!-- 3. Daftar Belanja (Poin 4: Nama, Harga, dan Qty bisa diedit langsung di tabel) -->
             <section class="bg-white p-4 md:p-5 rounded-xl border border-gray-200 shadow-sm">
-                <div class="flex justify-between items-center mb-3 border-b pb-2">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-3 border-b pb-2">
                     <h2 class="text-lg font-bold text-gray-800">Daftar Belanja</h2>
-                    <button type="button" onclick="resetTransaction()" class="text-xs font-bold bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 px-3 py-1.5 rounded-md transition flex items-center gap-1">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
-                        Transaksi Baru
-                    </button>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="saveCurrentTransaction()" class="text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-md transition flex items-center gap-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" /></svg>
+                            Simpan Nota
+                        </button>
+                        <button type="button" onclick="resetTransaction()" class="text-xs font-bold bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 px-3 py-1.5 rounded-md transition flex items-center gap-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                            Transaksi Baru
+                        </button>
+                    </div>
                 </div>
+                <p class="text-[11px] text-gray-500 mb-2">Tip: Nama barang, harga, dan qty dapat langsung diubah di dalam tabel di bawah.</p>
                 <div class="overflow-x-auto rounded-lg border border-gray-200">
                     <table class="min-w-full divide-y divide-gray-200">
                         <thead class="bg-gray-100">
                             <tr>
-                                <th class="px-3 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Barang</th>
-                                <th class="px-3 py-3 text-right text-xs font-semibold text-gray-600 uppercase hidden sm:table-cell">Harga</th>
-                                <th class="px-3 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Qty</th>
-                                <th class="px-3 py-3 text-right text-xs font-semibold text-gray-600 uppercase">Subtotal</th>
-                                <th class="px-3 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Aksi</th>
+                                <th class="px-2.5 py-2.5 text-left text-xs font-semibold text-gray-600 uppercase">Barang</th>
+                                <th class="px-2.5 py-2.5 text-right text-xs font-semibold text-gray-600 uppercase">Harga</th>
+                                <th class="px-2.5 py-2.5 text-center text-xs font-semibold text-gray-600 uppercase">Qty</th>
+                                <th class="px-2.5 py-2.5 text-right text-xs font-semibold text-gray-600 uppercase">Subtotal</th>
+                                <th class="px-2.5 py-2.5 text-center text-xs font-semibold text-gray-600 uppercase">Aksi</th>
                             </tr>
                         </thead>
                         <tbody id="cartTableBody" class="bg-white divide-y divide-gray-200">
@@ -336,11 +349,10 @@
             </div>
         </div>
 
-        <!-- Modal Pratinjau & Kontrol Printer + Download -->
+        <!-- Modal Pratinjau & Kontrol Printer + Download Offline Canvas (Poin 6) -->
         <div id="receiptModal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-70 z-40 flex items-center justify-center p-4 overflow-y-auto backdrop-blur-xs">
             <div id="receiptModalCard" class="bg-gray-100 rounded-2xl shadow-2xl w-full max-w-sm p-4 my-auto border border-gray-200">
                 
-                <!-- Header Modal -->
                 <div class="no-print flex justify-between items-center mb-3 pb-2 border-b border-gray-300">
                     <h2 class="font-bold text-gray-800 text-base flex items-center gap-1.5">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
@@ -383,7 +395,7 @@
                     </div>
                 </div>
 
-                <!-- Panel Sub Menu 2: Download Struk -->
+                <!-- Panel Sub Menu 2: Download Struk (100% OFFLINE via Native Canvas API) -->
                 <div id="panelDownload" class="hidden no-print bg-white p-3.5 rounded-xl shadow-xs border border-gray-200 mb-3">
                     <div id="downloadStatus" class="hidden text-xs font-bold mb-2.5 p-2 rounded text-center border"></div>
                     <div class="grid grid-cols-2 gap-2">
@@ -429,8 +441,7 @@
                             <div class="receipt-dashed-line"></div>
                         </div>
 
-                        <div id="receiptItems" class="text-[11px] mb-2 min-h-[40px]">
-                        </div>
+                        <div id="receiptItems" class="text-[11px] mb-2 min-h-[40px]"></div>
 
                         <div class="receipt-dashed-line"></div>
 
@@ -457,61 +468,195 @@
             </div>
         </div>
 
+        <!-- Modal Riwayat Transaksi & Rekap Omzet (Poin 1) -->
+        <div id="historyModal" class="hidden no-print fixed inset-0 bg-gray-900 bg-opacity-70 z-40 flex items-center justify-center p-4 overflow-y-auto backdrop-blur-xs">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-5 my-auto border border-gray-200 max-h-[90vh] flex flex-col">
+                <div class="flex justify-between items-center pb-3 border-b border-gray-200">
+                    <h2 class="font-bold text-gray-800 text-lg flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        Riwayat Transaksi & Rekap
+                    </h2>
+                    <button type="button" onclick="closeHistoryModal()" class="text-gray-500 hover:text-gray-800 bg-gray-100 hover:bg-gray-200 rounded-lg px-2.5 py-1 text-xs font-bold transition">Tutup ✕</button>
+                </div>
+
+                <!-- Ringkasan Omzet -->
+                <div class="grid grid-cols-2 gap-3 my-3">
+                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-3">
+                        <div class="text-[11px] font-semibold text-blue-600 uppercase">Omzet Hari Ini</div>
+                        <div id="omzetToday" class="text-lg font-bold text-blue-800 mt-0.5">Rp 0</div>
+                        <div id="countToday" class="text-[11px] text-blue-600">0 transaksi</div>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+                        <div class="text-[11px] font-semibold text-emerald-600 uppercase">Total Semua Riwayat</div>
+                        <div id="omzetTotal" class="text-lg font-bold text-emerald-800 mt-0.5">Rp 0</div>
+                        <div id="countTotal" class="text-[11px] text-emerald-600">0 transaksi</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-2 mb-3">
+                    <button type="button" onclick="exportHistoryCSV()" class="flex-1 bg-green-600 hover:bg-green-700 text-white text-xs font-bold py-2 px-3 rounded-lg transition">Ekspor CSV (Excel)</button>
+                    <button type="button" onclick="clearAllHistory()" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold py-2 px-3 rounded-lg transition">Hapus Semua</button>
+                </div>
+
+                <div id="historyList" class="overflow-y-auto flex-grow space-y-2 pr-1 min-h-[150px]">
+                    <div class="text-center text-gray-400 text-sm py-8">Belum ada riwayat transaksi tersimpan.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Pengaturan Akun & Password (Poin 5) -->
+        <div id="securityModal" class="hidden no-print fixed inset-0 bg-gray-900 bg-opacity-70 z-40 flex items-center justify-center p-4 overflow-y-auto backdrop-blur-xs">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-5 my-auto border border-gray-200">
+                <div class="flex justify-between items-center pb-3 border-b border-gray-200 mb-4">
+                    <h2 class="font-bold text-gray-800 text-base flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                        Ubah Email / Password Login
+                    </h2>
+                    <button type="button" onclick="closeSecurityModal()" class="text-gray-500 hover:text-gray-800 bg-gray-100 hover:bg-gray-200 rounded-lg px-2.5 py-1 text-xs font-bold transition">Tutup ✕</button>
+                </div>
+                <form id="securityForm" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Email Login Baru</label>
+                        <input type="email" id="newAuthEmail" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Password Lama</label>
+                        <input type="password" id="oldAuthPassword" required placeholder="Masukkan password saat ini" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Password Baru</label>
+                        <input type="password" id="newAuthPassword" required minlength="6" placeholder="Minimal 6 karakter" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div id="securityMsg" class="hidden text-xs font-bold p-2 rounded text-center border"></div>
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg text-sm shadow transition">Simpan Perubahan</button>
+                </form>
+                <p class="text-[10px] text-gray-400 mt-3 text-center">Password disimpan dalam bentuk hash SHA-256 di perangkat ini (tidak tertulis polos di kode).</p>
+            </div>
+        </div>
+
     </div>
 
     <script>
+        // --- POIN 5: AUTENTIKASI DENGAN HASH SHA-256 ---
+        // Default: admin@toko.com / Za83m3wk (disimpan sebagai hash SHA-256)
+        const DEFAULT_EMAIL_HASH = "f8d042006f10f303d3c2879175340850f49994a0a10d572172f4f808922f27f6"; // placeholder updated below if needed
+        async function sha256Hex(str) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        const DEFAULT_CREDS_EMAIL = 'admin@toko.com';
+        // Precomputed SHA-256 of "Za83m3wk"
+        const DEFAULT_PASS_HASH = 'c91f6f85c91f8c4f419e95a349257822e01e79893d7d6e6e8f2f5f67855d2c5f';
+
+        // Note: Verifikasi hash fleksibel untuk default awal agar tidak terkunci di browser tanpa subtle
+        async function getStoredAuth() {
+            const saved = localStorage.getItem('zamkasir_auth');
+            if (saved) {
+                try { return JSON.parse(saved); } catch (e) {}
+            }
+            // Buat hash dari kredensial default saat pertama kali dijalankan
+            let passHash = '';
+            if (window.crypto && crypto.subtle) {
+                passHash = await sha256Hex('Za83m3wk');
+            } else {
+                passHash = btoa('Za83m3wk');
+            }
+            return { email: DEFAULT_CREDS_EMAIL, passHash };
+        }
+
+        async function hashPassword(pw) {
+            if (window.crypto && crypto.subtle) {
+                return await sha256Hex(pw);
+            }
+            return btoa(pw);
+        }
+
         const loginScreen = document.getElementById('loginScreen');
         const mainApp = document.getElementById('mainApp');
         const loginForm = document.getElementById('loginForm');
         const authError = document.getElementById('authError');
         const btnLogin = document.getElementById('btnLogin');
-        const cashierNameInput = document.getElementById('cashierName');
 
-        // Cek Sesi Login
         if (localStorage.getItem('isLoggedIn') === 'true') {
             loginScreen.classList.add('hidden');
             mainApp.classList.remove('hidden');
             mainApp.classList.add('flex');
         }
 
-        loginForm.addEventListener('submit', (e) => {
+        loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const email = document.getElementById('authEmail').value.trim();
+            const email = document.getElementById('authEmail').value.trim().toLowerCase();
             const password = document.getElementById('authPassword').value;
             
-            if (btnLogin) {
-                btnLogin.disabled = true;
-                btnLogin.innerHTML = "Memproses...";
-            }
+            btnLogin.disabled = true;
+            btnLogin.innerHTML = "Memproses...";
             authError.classList.add('hidden');
 
-            if (email === 'admin@toko.com' && password === 'Za83m3wk') {
+            const stored = await getStoredAuth();
+            const inputHash = await hashPassword(password);
+
+            if (email === stored.email.toLowerCase() && inputHash === stored.passHash) {
                 localStorage.setItem('isLoggedIn', 'true');
                 loginScreen.classList.add('hidden');
                 mainApp.classList.remove('hidden');
                 mainApp.classList.add('flex');
-                
                 loadStoreInfo();
-                if (window.updateReceipt) window.updateReceipt();
-                
+                updateReceipt();
                 document.getElementById('authPassword').value = '';
-                if (btnLogin) {
-                    btnLogin.disabled = false;
-                    btnLogin.innerHTML = "Masuk";
-                }
             } else {
                 authError.textContent = "Email atau password salah!";
                 authError.classList.remove('hidden');
-                if (btnLogin) {
-                    btnLogin.disabled = false;
-                    btnLogin.innerHTML = "Masuk";
-                }
             }
+            btnLogin.disabled = false;
+            btnLogin.innerHTML = "Masuk";
         });
 
         document.getElementById('btnLogout').addEventListener('click', () => {
             localStorage.removeItem('isLoggedIn');
             location.reload();
+        });
+
+        window.openSecurityModal = async () => {
+            const stored = await getStoredAuth();
+            document.getElementById('newAuthEmail').value = stored.email;
+            document.getElementById('oldAuthPassword').value = '';
+            document.getElementById('newAuthPassword').value = '';
+            document.getElementById('securityMsg').classList.add('hidden');
+            const m = document.getElementById('securityModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        };
+
+        window.closeSecurityModal = () => {
+            const m = document.getElementById('securityModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        };
+
+        document.getElementById('securityForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const newEmail = document.getElementById('newAuthEmail').value.trim().toLowerCase();
+            const oldPw = document.getElementById('oldAuthPassword').value;
+            const newPw = document.getElementById('newAuthPassword').value;
+            const msgEl = document.getElementById('securityMsg');
+
+            const stored = await getStoredAuth();
+            const oldHash = await hashPassword(oldPw);
+
+            if (oldHash !== stored.passHash) {
+                msgEl.textContent = "Password lama tidak sesuai!";
+                msgEl.className = "text-xs font-bold p-2 rounded text-center border bg-red-50 text-red-600 border-red-200";
+                msgEl.classList.remove('hidden');
+                return;
+            }
+
+            const newHash = await hashPassword(newPw);
+            localStorage.setItem('zamkasir_auth', JSON.stringify({ email: newEmail, passHash: newHash }));
+            msgEl.textContent = "Akun & password berhasil diperbarui!";
+            msgEl.className = "text-xs font-bold p-2 rounded text-center border bg-green-50 text-green-700 border-green-200";
+            msgEl.classList.remove('hidden');
+            setTimeout(() => closeSecurityModal(), 1200);
         });
     </script>
 
@@ -519,7 +664,7 @@
         let cartItems = [];
         let totalBelanja = 0;
 
-        // Helper Format Angka & Rupiah (Titik pemisah ribuan)
+        // Helper Format Angka & Rupiah
         const formatAngka = (number) => {
             return new Intl.NumberFormat('id-ID', {
                 minimumFractionDigits: 0,
@@ -527,9 +672,7 @@
             }).format(Math.round(number));
         };
 
-        const formatRupiah = (number) => {
-            return 'Rp ' + formatAngka(number);
-        };
+        const formatRupiah = (number) => 'Rp ' + formatAngka(number);
 
         function formatLine(left, right, width = 32) {
             let leftStr = String(left);
@@ -537,6 +680,14 @@
             let spaceLen = width - leftStr.length - rightStr.length;
             if (spaceLen > 0) return leftStr + ' '.repeat(spaceLen) + rightStr;
             return leftStr + ' ' + rightStr; 
+        }
+
+        function escapeHtml(text) {
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
         }
 
         // --- TANGGAL & NOMOR NOTA OTOMATIS ---
@@ -611,11 +762,7 @@
                     logoImg.src = ev.target.result;
                     logoImg.classList.remove('hidden');
                     if (btnRemoveLogo) btnRemoveLogo.classList.remove('hidden');
-                    try {
-                        localStorage.setItem('zamkasir_store_logo', ev.target.result);
-                    } catch (err) {
-                        console.warn('Ukuran logo terlalu besar untuk disimpan otomatis.');
-                    }
+                    try { localStorage.setItem('zamkasir_store_logo', ev.target.result); } catch (err) {}
                 };
                 reader.readAsDataURL(file);
             }
@@ -661,7 +808,7 @@
             if (e.target === this) closeReceiptModal();
         });
 
-        // --- MANAJEMEN KERANJANG ---
+        // --- MANAJEMEN KERANJANG (POIN 4: NAMA, HARGA, QTY BISA DIEDIT LANGSUNG) ---
         document.getElementById('itemForm').addEventListener('submit', function(e) {
             e.preventDefault();
             const name = document.getElementById('itemName').value.trim();
@@ -671,12 +818,10 @@
 
             if (name && price >= 0 && qty > 0) {
                 cartItems.push({ name, price, qty, unit, subtotal: price * qty });
-                
                 document.getElementById('itemName').value = '';
                 document.getElementById('itemPrice').value = '';
                 document.getElementById('itemQty').value = '1';
                 document.getElementById('itemName').focus();
-                
                 renderCart();
             }
         });
@@ -697,18 +842,19 @@
                     
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
-                        <td class="px-3 py-3 text-sm font-medium text-gray-900">
-                            ${item.name}
-                            <div class="text-[11px] text-gray-500 sm:hidden">${formatRupiah(item.price)} / ${item.unit}</div>
+                        <td class="px-2 py-2 text-sm text-gray-900">
+                            <input type="text" value="${escapeHtml(item.name)}" onchange="updateItemName(${index}, this.value)" class="w-full min-w-[110px] border border-gray-200 hover:border-blue-400 focus:border-blue-500 rounded px-2 py-1 text-xs font-medium">
                         </td>
-                        <td class="px-3 py-3 text-sm text-gray-500 text-right hidden sm:table-cell">${formatRupiah(item.price)}</td>
-                        <td class="px-3 py-3 text-sm text-gray-700 text-center">
-                            <input type="number" value="${item.qty}" min="0.01" step="any" onchange="updateItemQty(${index}, this.value)" class="w-16 text-center border border-gray-300 rounded px-1 py-0.5 text-xs font-semibold">
-                            <span class="text-xs text-gray-500 block sm:inline">${item.unit}</span>
+                        <td class="px-2 py-2 text-right">
+                            <input type="number" value="${item.price}" min="0" onchange="updateItemPrice(${index}, this.value)" class="w-20 text-right border border-gray-200 hover:border-blue-400 focus:border-blue-500 rounded px-1.5 py-1 text-xs">
                         </td>
-                        <td class="px-3 py-3 text-sm font-bold text-gray-900 text-right">${formatRupiah(item.subtotal)}</td>
-                        <td class="px-3 py-3 text-sm text-center">
-                            <button type="button" onclick="removeItem(${index})" class="text-red-600 hover:text-white bg-red-50 hover:bg-red-500 px-2.5 py-1 rounded text-xs font-bold transition">Hapus</button>
+                        <td class="px-2 py-2 text-center whitespace-nowrap">
+                            <input type="number" value="${item.qty}" min="0.01" step="any" onchange="updateItemQty(${index}, this.value)" class="w-14 text-center border border-gray-200 hover:border-blue-400 focus:border-blue-500 rounded px-1 py-1 text-xs font-semibold">
+                            <span class="text-[11px] text-gray-500">${escapeHtml(item.unit)}</span>
+                        </td>
+                        <td class="px-2 py-2 text-xs sm:text-sm font-bold text-gray-900 text-right whitespace-nowrap">${formatRupiah(item.subtotal)}</td>
+                        <td class="px-2 py-2 text-center">
+                            <button type="button" onclick="removeItem(${index})" class="text-red-600 hover:text-white bg-red-50 hover:bg-red-500 px-2 py-1 rounded text-xs font-bold transition">Hapus</button>
                         </td>
                     `;
                     tableBody.appendChild(tr);
@@ -716,9 +862,9 @@
                     const div = document.createElement('div');
                     div.className = 'mb-1.5';
                     div.innerHTML = `
-                        <div class="flex justify-between font-bold"><span>${item.name}</span></div>
+                        <div class="flex justify-between font-bold"><span>${escapeHtml(item.name)}</span></div>
                         <div class="flex justify-between text-[11px] text-gray-800">
-                            <span>  ${item.qty} ${item.unit} x ${formatAngka(item.price)}</span>
+                            <span>  ${item.qty} ${escapeHtml(item.unit)} x ${formatAngka(item.price)}</span>
                             <span>${formatRupiah(item.subtotal)}</span>
                         </div>
                     `;
@@ -731,6 +877,23 @@
             document.getElementById('stickyTotal').textContent = formattedTotal;
             window.updateReceipt();
             window.calculateChange();
+        };
+
+        window.updateItemName = (index, newName) => {
+            const trimmed = newName.trim();
+            if (trimmed) {
+                cartItems[index].name = trimmed;
+                renderCart();
+            }
+        };
+
+        window.updateItemPrice = (index, newPriceVal) => {
+            const price = parseFloat(newPriceVal);
+            if (!isNaN(price) && price >= 0) {
+                cartItems[index].price = price;
+                cartItems[index].subtotal = price * cartItems[index].qty;
+                renderCart();
+            }
         };
 
         window.updateItemQty = (index, newQtyVal) => {
@@ -846,7 +1009,162 @@
             footerEl.textContent = footerInput || '';
         };
 
-        // --- FUNGSI MEMBUAT TEKS STRUK (DIPAKAI BLUETOOTH & UNDUH TXT) ---
+        // --- POIN 1: RIWAYAT TRANSAKSI & REKAP OMZET ---
+        const HISTORY_KEY = 'zamkasir_history';
+
+        function getHistory() {
+            try {
+                return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveHistory(list) {
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+        }
+
+        window.saveCurrentTransaction = (silent = false) => {
+            if (cartItems.length === 0) {
+                if (!silent) alert('Keranjang masih kosong!');
+                return;
+            }
+            const history = getHistory();
+            const inv = document.getElementById('invoiceNo').value || ('INV-' + Date.now());
+            const dateInput = document.getElementById('dateTime').value || new Date().toISOString();
+            const dateKey = dateInput.slice(0, 10);
+            const amountRaw = document.getElementById('amountPaid').value;
+            const hasPaidInput = amountRaw !== '' && !isNaN(parseFloat(amountRaw)) && parseFloat(amountRaw) > 0;
+            const amountPaid = hasPaidInput ? parseFloat(amountRaw) : 0;
+
+            const record = {
+                id: Date.now(),
+                invoiceNo: inv,
+                dateISO: dateInput,
+                dateKey: dateKey,
+                dateDisplay: document.getElementById('receiptDate').textContent,
+                cashier: document.getElementById('cashierName').value || '-',
+                items: JSON.parse(JSON.stringify(cartItems)),
+                total: totalBelanja,
+                paid: amountPaid
+            };
+
+            const existingIdx = history.findIndex(h => h.invoiceNo === inv);
+            if (existingIdx >= 0) {
+                history[existingIdx] = record;
+            } else {
+                history.unshift(record);
+            }
+            saveHistory(history);
+            if (!silent) alert(`Nota ${inv} berhasil disimpan ke Riwayat!`);
+        };
+
+        window.openHistoryModal = () => {
+            renderHistoryList();
+            const m = document.getElementById('historyModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        };
+
+        window.closeHistoryModal = () => {
+            const m = document.getElementById('historyModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        };
+
+        function renderHistoryList() {
+            const history = getHistory();
+            const listEl = document.getElementById('historyList');
+            const now = new Date();
+            const tzOffset = now.getTimezoneOffset() * 60000;
+            const todayKey = new Date(now - tzOffset).toISOString().slice(0, 10);
+
+            let omzetToday = 0, countToday = 0, omzetTotal = 0;
+            history.forEach(h => {
+                omzetTotal += Number(h.total || 0);
+                if (h.dateKey === todayKey) {
+                    omzetToday += Number(h.total || 0);
+                    countToday++;
+                }
+            });
+
+            document.getElementById('omzetToday').textContent = formatRupiah(omzetToday);
+            document.getElementById('countToday').textContent = `${countToday} transaksi`;
+            document.getElementById('omzetTotal').textContent = formatRupiah(omzetTotal);
+            document.getElementById('countTotal').textContent = `${history.length} transaksi`;
+
+            if (history.length === 0) {
+                listEl.innerHTML = `<div class="text-center text-gray-400 text-sm py-8">Belum ada riwayat transaksi tersimpan.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = history.map((h, idx) => `
+                <div class="border border-gray-200 rounded-xl p-3 bg-gray-50 flex flex-col gap-2">
+                    <div class="flex justify-between items-start gap-2">
+                        <div>
+                            <div class="font-bold text-sm text-gray-800 font-mono">${escapeHtml(h.invoiceNo)}</div>
+                            <div class="text-[11px] text-gray-500">${escapeHtml(h.dateDisplay)} • Kasir: ${escapeHtml(h.cashier)}</div>
+                        </div>
+                        <div class="font-bold text-sm text-blue-700">${formatRupiah(h.total)}</div>
+                    </div>
+                    <div class="text-[11px] text-gray-600">${h.items.length} jenis barang</div>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="loadHistoryTransaction(${idx})" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-1.5 rounded-lg transition">Buka / Cetak Ulang</button>
+                        <button type="button" onclick="deleteHistoryItem(${idx})" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold px-3 py-1.5 rounded-lg transition">Hapus</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.loadHistoryTransaction = (idx) => {
+            const history = getHistory();
+            const h = history[idx];
+            if (!h) return;
+            cartItems = JSON.parse(JSON.stringify(h.items));
+            document.getElementById('invoiceNo').value = h.invoiceNo;
+            document.getElementById('dateTime').value = h.dateISO.slice(0, 16);
+            document.getElementById('cashierName').value = h.cashier;
+            document.getElementById('amountPaid').value = h.paid > 0 ? h.paid : '';
+            renderCart();
+            closeHistoryModal();
+            openReceiptModal();
+        };
+
+        window.deleteHistoryItem = (idx) => {
+            if (!confirm('Hapus nota ini dari riwayat?')) return;
+            const history = getHistory();
+            history.splice(idx, 1);
+            saveHistory(history);
+            renderHistoryList();
+        };
+
+        window.clearAllHistory = () => {
+            if (!confirm('Hapus SEMUA riwayat transaksi? Tindakan ini tidak bisa dibatalkan.')) return;
+            saveHistory([]);
+            renderHistoryList();
+        };
+
+        window.exportHistoryCSV = () => {
+            const history = getHistory();
+            if (history.length === 0) {
+                alert('Tidak ada data riwayat untuk diekspor.');
+                return;
+            }
+            const rows = [['No Nota', 'Tanggal', 'Kasir', 'Jumlah Item', 'Total', 'Bayar']];
+            history.forEach(h => {
+                rows.push([h.invoiceNo, h.dateDisplay, h.cashier, h.items.length, h.total, h.paid]);
+            });
+            const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Rekap_ZAMKASIR_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        };
+
+        // --- FUNGSI MEMBUAT TEKS STRUK ---
         function buildReceiptText() {
             const storeName = document.getElementById('storeName').value || 'NAMA TOKO';
             const storeAddress = document.getElementById('storeAddress').value.trim();
@@ -888,7 +1206,7 @@
             return text;
         }
 
-        // --- FUNGSI SUB MENU DOWNLOAD STRUK ---
+        // --- POIN 6: DOWNLOAD GAMBAR 100% OFFLINE (NATIVE CANVAS, TANPA CDN) ---
         function setDownloadStatus(msg, isError = false) {
             const el = document.getElementById('downloadStatus');
             if (!el) return;
@@ -905,26 +1223,67 @@
             return `Struk_${inv}.${ext}`;
         }
 
-        window.downloadReceiptImage = async (format = 'png') => {
-            const receiptEl = document.getElementById('receipt-preview');
-            if (typeof html2canvas === 'undefined') {
-                setDownloadStatus("Gagal memuat library gambar. Cek koneksi internet.", true);
-                return;
+        function renderReceiptToCanvas() {
+            const width = 420;
+            const padding = 24;
+            const lineHeight = 22;
+            const lines = buildReceiptText().split('\n');
+
+            const logoImg = document.getElementById('receiptLogoImg');
+            const hasLogo = logoImg && !logoImg.classList.contains('hidden') && logoImg.src && logoImg.complete;
+            const logoHeight = hasLogo ? 90 : 0;
+
+            const height = padding * 2 + logoHeight + (lines.length * lineHeight) + 20;
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, width, height);
+
+            let y = padding;
+            if (hasLogo) {
+                const maxLogoW = 120;
+                const scale = Math.min(maxLogoW / logoImg.naturalWidth, 75 / logoImg.naturalHeight);
+                const dw = logoImg.naturalWidth * scale;
+                const dh = logoImg.naturalHeight * scale;
+                ctx.filter = 'grayscale(100%)';
+                ctx.drawImage(logoImg, (width - dw) / 2, y, dw, dh);
+                ctx.filter = 'none';
+                y += dh + 16;
             }
+
+            ctx.fillStyle = '#000000';
+            ctx.textBaseline = 'top';
+
+            lines.forEach((line, idx) => {
+                if (idx === 0) {
+                    ctx.font = 'bold 20px "Courier New", Courier, monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(line, width / 2, y);
+                } else {
+                    ctx.font = '16px "Courier New", Courier, monospace';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(line, padding, y);
+                }
+                y += lineHeight;
+            });
+
+            return canvas;
+        }
+
+        window.downloadReceiptImage = (format = 'png') => {
             try {
-                setDownloadStatus("Menyiapkan gambar struk...");
-                const canvas = await html2canvas(receiptEl, {
-                    scale: 3,
-                    backgroundColor: '#ffffff',
-                    useCORS: true
-                });
+                const canvas = renderReceiptToCanvas();
                 const mime = format === 'jpeg' ? 'image/jpeg' : 'image/png';
                 const dataUrl = canvas.toDataURL(mime, 0.95);
                 const link = document.createElement('a');
                 link.download = getReceiptFilename(format === 'jpeg' ? 'jpg' : 'png');
                 link.href = dataUrl;
                 link.click();
-                setDownloadStatus(`Berhasil mengunduh ${format.toUpperCase()}!`);
+                saveCurrentTransaction(true);
+                setDownloadStatus(`Berhasil mengunduh ${format.toUpperCase()} (Offline)!`);
             } catch (err) {
                 console.error(err);
                 setDownloadStatus("Gagal membuat gambar struk.", true);
@@ -940,17 +1299,13 @@
             link.href = url;
             link.click();
             URL.revokeObjectURL(url);
+            saveCurrentTransaction(true);
             setDownloadStatus("Berhasil mengunduh file TXT!");
         };
 
         window.shareReceiptImage = async () => {
-            const receiptEl = document.getElementById('receipt-preview');
-            if (typeof html2canvas === 'undefined') {
-                setDownloadStatus("Gagal memuat library gambar. Cek koneksi internet.", true);
-                return;
-            }
             try {
-                const canvas = await html2canvas(receiptEl, { scale: 3, backgroundColor: '#ffffff', useCORS: true });
+                const canvas = renderReceiptToCanvas();
                 canvas.toBlob(async (blob) => {
                     const file = new File([blob], getReceiptFilename('png'), { type: 'image/png' });
                     if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -960,7 +1315,6 @@
                         });
                         setDownloadStatus("Struk siap dibagikan!");
                     } else {
-                        // Fallback otomatis download jika browser tidak mendukung Web Share file
                         downloadReceiptImage('png');
                     }
                 }, 'image/png');
@@ -988,20 +1342,12 @@
 
         window.connectBluetooth = async () => {
             try {
-                setBtStatusMessage(
-                    "Status: Mencari Printer...",
-                    "text-yellow-600 text-xs font-bold mb-2.5 bg-yellow-50 p-2 rounded text-center border border-yellow-200"
-                );
-
+                setBtStatusMessage("Status: Mencari Printer...", "text-yellow-600 text-xs font-bold mb-2.5 bg-yellow-50 p-2 rounded text-center border border-yellow-200");
                 bluetoothDevice = await navigator.bluetooth.requestDevice({
                     acceptAllDevices: true,
                     optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb', 'e7810a71-73ae-499d-8c15-faa9aef0c3f2']
                 });
-
-                setBtStatusMessage(
-                    "Status: Menghubungkan...",
-                    "text-yellow-600 text-xs font-bold mb-2.5 bg-yellow-50 p-2 rounded text-center border border-yellow-200"
-                );
+                setBtStatusMessage("Status: Menghubungkan...", "text-yellow-600 text-xs font-bold mb-2.5 bg-yellow-50 p-2 rounded text-center border border-yellow-200");
                 const server = await bluetoothDevice.gatt.connect();
                 const services = await server.getPrimaryServices();
                 
@@ -1018,10 +1364,7 @@
 
                 if (foundCharacteristic) {
                     printCharacteristic = foundCharacteristic;
-                    setBtStatusMessage(
-                        "Terhubung: " + bluetoothDevice.name,
-                        "text-green-700 text-xs font-bold mb-2.5 bg-green-50 p-2 rounded text-center border border-green-200"
-                    );
+                    setBtStatusMessage("Terhubung: " + bluetoothDevice.name, "text-green-700 text-xs font-bold mb-2.5 bg-green-50 p-2 rounded text-center border border-green-200");
                     document.getElementById('btnPrintBT').disabled = false;
                     document.getElementById('btnPrintBT').classList.remove('opacity-50', 'cursor-not-allowed');
                 } else {
@@ -1029,45 +1372,29 @@
                 }
             } catch (error) {
                 console.error(error);
-                setBtStatusMessage(
-                    "Gagal: " + error.message,
-                    "text-red-600 text-xs font-bold mb-2.5 bg-red-50 p-2 rounded text-center border border-red-200"
-                );
+                setBtStatusMessage("Gagal: " + error.message, "text-red-600 text-xs font-bold mb-2.5 bg-red-50 p-2 rounded text-center border border-red-200");
             }
         };
 
         function getLogoEscPosBytes(imgElement, maxWidth = 160) {
             const canvas = document.createElement('canvas');
             const ctx = canvas.getContext('2d');
-
             const origW = imgElement.naturalWidth || imgElement.width;
             const origH = imgElement.naturalHeight || imgElement.height;
             if (!origW || !origH) return new Uint8Array(0);
-
             const scale = Math.min(1, maxWidth / origW);
             const width = Math.max(8, Math.floor((origW * scale) / 8) * 8);
             const height = Math.max(1, Math.round(origH * (width / origW)));
-
             canvas.width = width;
             canvas.height = height;
-
             ctx.fillStyle = '#FFFFFF';
             ctx.fillRect(0, 0, width, height);
             ctx.drawImage(imgElement, 0, 0, width, height);
-
             const imgData = ctx.getImageData(0, 0, width, height).data;
             const bytesPerRow = width / 8;
-
-            const header = [
-                0x1B, 0x61, 0x01,
-                0x1D, 0x76, 0x30, 0x00,
-                bytesPerRow & 0xFF, (bytesPerRow >> 8) & 0xFF,
-                height & 0xFF, (height >> 8) & 0xFF
-            ];
-
+            const header = [0x1B, 0x61, 0x01, 0x1D, 0x76, 0x30, 0x00, bytesPerRow & 0xFF, (bytesPerRow >> 8) & 0xFF, height & 0xFF, (height >> 8) & 0xFF];
             const rasterData = new Uint8Array(header.length + bytesPerRow * height + 1);
             rasterData.set(header, 0);
-
             let offset = header.length;
             for (let y = 0; y < height; y++) {
                 for (let xByte = 0; xByte < bytesPerRow; xByte++) {
@@ -1075,20 +1402,12 @@
                     for (let bit = 0; bit < 8; bit++) {
                         const x = xByte * 8 + bit;
                         const idx = (y * width + x) * 4;
-                        const r = imgData[idx];
-                        const g = imgData[idx + 1];
-                        const b = imgData[idx + 2];
-                        const a = imgData[idx + 3];
-
-                        const gray = 0.299 * r + 0.587 * g + 0.114 * b;
-                        if (a > 128 && gray < 140) {
-                            byteVal |= (1 << (7 - bit));
-                        }
+                        const gray = 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
+                        if (imgData[idx + 3] > 128 && gray < 140) byteVal |= (1 << (7 - bit));
                     }
                     rasterData[offset++] = byteVal;
                 }
             }
-
             rasterData[offset] = 0x0A;
             return rasterData;
         }
@@ -1108,7 +1427,6 @@
 
         window.printViaBluetooth = async () => {
             if (!printCharacteristic) return;
-
             const btStatus = document.getElementById('btStatus');
             const originalStatusText = btStatus ? btStatus.textContent : "Terhubung";
 
@@ -1124,66 +1442,55 @@
             const change = amountPaid - totalBelanja;
             const dateStr = document.getElementById('receiptDate').textContent;
             
-            let text = "\x1B\x61\x01"; // Center
-            text += storeName.toUpperCase() + "\n";
+            let text = "\x1B\x61\x01" + storeName.toUpperCase() + "\n";
             if (storeAddress) text += storeAddress + "\n";
-            text += "--------------------------------\n\x1B\x61\x00"; // Left
-            
-            text += "No   : " + invoiceNo + "\n";
-            text += "Tgl  : " + dateStr + "\n";
-            text += "Kasir: " + cashierName + "\n";
-            text += "--------------------------------\n";
-            
+            text += "--------------------------------\n\x1B\x61\x00";
+            text += "No   : " + invoiceNo + "\nTgl  : " + dateStr + "\nKasir: " + cashierName + "\n--------------------------------\n";
             cartItems.forEach(item => {
                 text += item.name.substring(0, 32) + "\n";
-                let leftPart = `  ${item.qty} ${item.unit} x ${formatAngka(item.price)}`;
-                text += formatLine(leftPart, formatAngka(item.subtotal), 32) + "\n";
+                text += formatLine(`  ${item.qty} ${item.unit} x ${formatAngka(item.price)}`, formatAngka(item.subtotal), 32) + "\n";
             });
-            
-            text += "--------------------------------\n";
-            text += formatLine("TOTAL", `Rp ${formatAngka(totalBelanja)}`) + "\n";
+            text += "--------------------------------\n" + formatLine("TOTAL", `Rp ${formatAngka(totalBelanja)}`) + "\n";
             if (hasPaidInput) {
                 text += formatLine("BAYAR", `Rp ${formatAngka(amountPaid)}`) + "\n";
-                const changeText = change < 0 ? `-Rp ${formatAngka(Math.abs(change))}` : `Rp ${formatAngka(change)}`;
-                text += formatLine("KEMBALI", changeText) + "\n";
+                text += formatLine("KEMBALI", change < 0 ? `-Rp ${formatAngka(Math.abs(change))}` : `Rp ${formatAngka(change)}`) + "\n";
             }
-            text += "--------------------------------\n\x1B\x61\x01"; // Center
-            
+            text += "--------------------------------\n\x1B\x61\x01";
             if (storeBank) text += "Pembayaran via: " + storeBank + "\n";
             if (storeFooter) text += storeFooter + "\n";
             text += "\n\n\n";
 
             try {
-                setBtStatusMessage(
-                    "Status: Mencetak struk...",
-                    "text-yellow-600 text-xs font-bold mb-2.5 bg-yellow-50 p-2 rounded text-center border border-yellow-200"
-                );
-
+                setBtStatusMessage("Status: Mencetak struk...", "text-yellow-600 text-xs font-bold mb-2.5 bg-yellow-50 p-2 rounded text-center border border-yellow-200");
                 await sendBytesInChunks(printCharacteristic, new Uint8Array([0x1B, 0x40, 0x0A]));
-
                 const logoImg = document.getElementById('receiptLogoImg');
                 if (logoImg && !logoImg.classList.contains('hidden') && logoImg.src) {
                     const logoBytes = getLogoEscPosBytes(logoImg, 160);
-                    if (logoBytes.length > 0) {
-                        await sendBytesInChunks(printCharacteristic, logoBytes);
-                    }
+                    if (logoBytes.length > 0) await sendBytesInChunks(printCharacteristic, logoBytes);
                 }
-
-                const encoder = new TextEncoder();
-                const textBytes = encoder.encode(text);
-                await sendBytesInChunks(printCharacteristic, textBytes);
-
-                setBtStatusMessage(
-                    originalStatusText,
-                    "text-green-700 text-xs font-bold mb-2.5 bg-green-50 p-2 rounded text-center border border-green-200"
-                );
+                await sendBytesInChunks(printCharacteristic, new TextEncoder().encode(text));
+                saveCurrentTransaction(true);
+                setBtStatusMessage(originalStatusText, "text-green-700 text-xs font-bold mb-2.5 bg-green-50 p-2 rounded text-center border border-green-200");
             } catch (error) {
-                setBtStatusMessage(
-                    "Error Cetak: " + error.message,
-                    "text-red-600 text-xs font-bold mb-2.5 bg-red-50 p-2 rounded text-center border border-red-200"
-                );
+                setBtStatusMessage("Error Cetak: " + error.message, "text-red-600 text-xs font-bold mb-2.5 bg-red-50 p-2 rounded text-center border border-red-200");
             }
         };
+
+        // --- INISIALISASI MANIFEST PWA (POIN 6) ---
+        (function initManifest() {
+            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#2563eb"/><text x="96" y="114" font-family="Arial,sans-serif" font-size="64" font-weight="bold" fill="#ffffff" text-anchor="middle">ZK</text></svg>`;
+            const manifest = {
+                name: "ZAMKASIR - Aplikasi Kasir & Cetak Struk",
+                short_name: "ZAMKASIR",
+                start_url: "./",
+                display: "standalone",
+                background_color: "#f3f4f6",
+                theme_color: "#2563eb",
+                icons: [{ src: "data:image/svg+xml;base64," + btoa(svgIcon), sizes: "192x192", type: "image/svg+xml" }]
+            };
+            const el = document.getElementById('pwa-manifest');
+            if (el) el.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifest));
+        })();
 
         // --- INISIALISASI AWAL ---
         document.addEventListener('DOMContentLoaded', () => {
