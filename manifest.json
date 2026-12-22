@@ -5,8 +5,8 @@
   "start_url": "/ZAMKASIR/",
   "scope": "/ZAMKASIR/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#0f172a",
+  "background_color": "#e7e7e7",
+  "theme_color": "#122c69",
   "icons": [
     {
       "src": "/ZAMKASIR/icon-192.png",
@@ -18,5 +18,14 @@
       "sizes": "512x512",
       "type": "image/png"
     }
-  ]
+  ],
+  "lang": "id",
+  "display_override": [
+    "browser",
+    "fullscreen",
+    "minimal-ui",
+    "standalone",
+    "window-controls-overlay"
+  ],
+  "dir": "auto"
 }
